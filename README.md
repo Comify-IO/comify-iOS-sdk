@@ -88,5 +88,5 @@ events and every identifier it stored. Details: [INTEGRATION.md](INTEGRATION.md)
 | `Sources/NotificationService` | `ComifyNotificationService`: downloads and attaches rich push media |
 | `Sources/NotificationContent` | `ComifyNotificationContentViewController`: swipeable image carousel |
 | `Tests` | Unit and end-to-end tests that run against a scripted mock server |
-| `Example` | Demo app, Notification Service Extension and test target (XcodeGen spec + project) |
+| `Example` | Demo app, Notification Service Extension and test target (Xcode project) |
 | `ComifySDK.podspec` | Subspecs: `Core` (default), `NotificationService`, `NotificationContent`, `Shared` |

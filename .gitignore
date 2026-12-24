@@ -2,7 +2,7 @@
 #
 # Keep tracked (do NOT add these here):
 #   Example/ComifyExample.xcodeproj/project.pbxproj and xcshareddata/ (shared schemes) –
-#     XcodeGen may not be installed, and scripts/check-project-sync.py checks this project.
+#     the Example project is edited in Xcode; it is the only project definition.
 #   INTEGRATION.md – the client guide.
 #   Sources/Shared/Resources/PrivacyInfo.xcprivacy – shipped in the pod.
 
