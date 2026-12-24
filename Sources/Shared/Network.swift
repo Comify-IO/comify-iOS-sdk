@@ -86,11 +86,7 @@ final class Network {
         let task = session.dataTask(with: request) { data, response, error in
             let http = response as? HTTPURLResponse
             let result = Network.classifyAnonymousId(data: data, response: http, error: error)
-            if case .success(let id) = result {
-                Logger.debug(.network, "Response anonymous-id status=\(http?.statusCode ?? -1) result=success(\(Logger.redact(id)))")
-            } else {
-                Logger.debug(.network, "Response anonymous-id status=\(http?.statusCode ?? -1) result=\(result)")
-            }
+            Logger.debug(.network, "Response anonymous-id status=\(http?.statusCode ?? -1) result=\(result)")
             completion(result)
         }
         task.resume()

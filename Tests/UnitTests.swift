@@ -287,15 +287,21 @@ final class PrimitivesTests: XCTestCase {
     func testLogsNeverShowPersonalData() {
         let body = """
         {"userId":"cust_123456789","batch":[{"type":"track","properties":{"token":"f00dfeedcafe1234"}},
-         {"type":"identify","traits":{"email":"asha@example.com","plan":"gold","phone":"+919876543210"}}],
-         "context":{"raw":{"idfv":"ABCDEFGH-1234","email":"x@y.z"}}}
+         {"type":"identify","traits":{"email":"asha@example.com","plan":"gold","phone":"+919876543210","name":"Asha Rao"}},
+         {"type":"screen","name":"Product Detail"}],
+         "context":{"os":{"name":"iOS"},"library":{"name":"comify-ios"},"raw":{"idfv":"ABCDEFGH-1234","email":"x@y.z"}}}
         """
         let shown = Logger.redactBody(body)
-        for secret in ["asha@example.com", "+919876543210", "gold", "x@y.z", "cust_123456789", "f00dfeedcafe1234", "ABCDEFGH-1234"] {
+        for secret in ["asha@example.com", "+919876543210", "gold", "Asha Rao", "x@y.z", "f00dfeedcafe1234"] {
             XCTAssertFalse(shown.contains(secret), "\(secret) leaked: \(shown)")
         }
+        for visible in ["\"name\":\"Product Detail\"", "\"name\":\"iOS\"", "\"name\":\"comify-ios\""] {
+            XCTAssertTrue(shown.contains(visible), "non-personal name hidden: \(visible) in \(shown)")
+        }
         XCTAssertTrue(shown.contains("\"plan\":\"***\""), "trait keys kept, values hidden")
-        XCTAssertTrue(shown.contains("cust…6789"), "identifiers shortened, still recognisable")
+        XCTAssertTrue(shown.contains("\"userId\":\"cust_123456789\""), "IDs are shown in full")
+        XCTAssertTrue(shown.contains("\"idfv\":\"ABCDEFGH-1234\""), "IDs are shown in full")
+        XCTAssertTrue(shown.contains("\"token\":\"f00d…1234\""), "credentials stay shortened")
         XCTAssertEqual(Logger.redactBody("<html>proxy</html>"), "<18 bytes>", "non-JSON prints as its size")
     }
 
