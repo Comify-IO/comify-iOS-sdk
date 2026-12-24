@@ -215,7 +215,7 @@ final class ComifyCore {
                 pendingInserts[index].anonymousId = id
             }
             let stamped = storage.perform("assign anonymous id") { try $0.assignAnonymousId(id, epoch: epoch) }
-            Logger.info(.core, "Anonymous ID issued for session \(epoch): \(Logger.redact(id)); \(stamped ?? 0) waiting event(s) stamped")
+            Logger.info(.core, "Anonymous ID issued for session \(epoch): \(id); \(stamped ?? 0) waiting event(s) stamped")
             // Another session may still be waiting. Not after a failed write: the same session
             // would still look unserved and be asked for again at once.
             if stamped != nil { fetchAnonymousIdIfNeeded() }
@@ -365,6 +365,18 @@ final class ComifyCore {
                          anonymousId: currentAnonymousId, userId: userId, anonymousEpoch: identity.anonymousEpoch,
                          profile: profile))
         if currentAnonymousId == nil && config != nil { fetchAnonymousIdIfNeeded() }
+    }
+
+    /// Removes a recorded event that has not been sent: from the memory buffer, or from the DB
+    /// while pending. An event already in flight or delivered is left alone. Must be called on `queue`.
+    @discardableResult
+    func dropUnsent(eventId: String) -> Bool {
+        dispatchPrecondition(condition: .onQueue(queue))
+        if let index = pendingInserts.firstIndex(where: { $0.eventId == eventId }) {
+            pendingInserts.remove(at: index)
+            return true
+        }
+        return storage.perform("drop unsent") { try $0.deletePending(eventId: eventId) } ?? false
     }
 
     /// Must be called on `queue`. Rows wait in memory only until the next commit (same queue turn).

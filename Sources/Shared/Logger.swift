@@ -61,17 +61,17 @@ enum Logger {
         return "\(value.prefix(4))…\(value.suffix(4))"
     }
 
-    /// Identifiers and secrets: shown as `abcd…wxyz`, enough to tell two apart while debugging.
-    private static let identifierKeys: Set<String> = [
-        "token", "pushToken", "userId", "anonymousId", "profileUserId", "deviceId", "idfv", "writeKey",
-    ]
-    /// Personal data: never shown, not even in part.
-    private static let personalKeys: Set<String> = ["email", "phone", "name"]
+    /// Credentials: shown as `abcd…wxyz`, enough to tell two apart while debugging. IDs
+    /// (userId, anonymousId, deviceId, idfv, profileUserId) are printed in full.
+    private static let secretKeys: Set<String> = ["token", "pushToken", "writeKey"]
+    /// Personal data: never shown, not even in part. (`name` is not listed: it also names the
+    /// app, OS, device model, library and screens. A person's name in traits is hidden anyway.)
+    private static let personalKeys: Set<String> = ["email", "phone"]
     /// Objects filled by the app (user attributes): every value hidden, keys kept.
     private static let appDataKeys: Set<String> = ["traits"]
 
-    /// A request or response body made safe to print at `.verbose`: identifiers are shortened,
-    /// personal data and traits values hidden. Anything that is not JSON prints as its size only.
+    /// A request or response body made safe to print at `.verbose`: credentials are shortened,
+    /// personal data and traits values hidden; IDs are shown. Anything that is not JSON prints as its size only.
     static func redactBody(_ body: String) -> String {
         guard let object = try? JSONSerialization.jsonObject(with: Data(body.utf8), options: [.fragmentsAllowed]),
               let data = try? JSONSerialization.data(withJSONObject: masked(object, hideAll: false),
@@ -88,7 +88,7 @@ enum Logger {
             for (key, item) in dictionary {
                 if hideAll || personalKeys.contains(key) || appDataKeys.contains(key) {
                     result[key] = masked(item, hideAll: true)
-                } else if identifierKeys.contains(key), let string = item as? String {
+                } else if secretKeys.contains(key), let string = item as? String {
                     result[key] = redact(string)
                 } else {
                     result[key] = masked(item, hideAll: false)

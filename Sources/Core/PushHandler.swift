@@ -6,6 +6,9 @@ import UserNotifications
 final class PushHandler {
     /// Set once by ComifyCore.init, before the core is shared with any other thread.
     weak var core: ComifyCore?
+    /// `messageId` of the last recorded push_token, so a newer token can replace it while it is
+    /// still unsent. Core queue only.
+    private var lastTokenEventId: String?
 
     static func hexString(_ token: Data) -> String {
         token.map { String(format: "%02x", $0) }.joined()
@@ -29,7 +32,9 @@ final class PushHandler {
     }
 
     /// Records `push_token` (as a track event in the normal batch) on first registration and
-    /// whenever the token changes. No periodic resend.
+    /// whenever the token changes. No periodic resend. If the previous push_token has not been
+    /// sent yet (iOS can hand over two tokens right after install), it is replaced, so the server
+    /// receives only the current token.
     func setDeviceToken(_ token: Data) {
         guard let core else { return }
         let hex = Self.hexString(token)
@@ -38,6 +43,10 @@ final class PushHandler {
         core.queue.async {
             let defaults = core.environment.defaults
             guard defaults.string(forKey: Constants.DefaultsKey.pushToken) != hex, !core.isOptedOut else { return }
+            if let previous = self.lastTokenEventId, core.dropUnsent(eventId: previous) {
+                Logger.info(.push, "Unsent push token replaced by a newer one")
+            }
+            self.lastTokenEventId = stamp.eventId
             core.enqueue(.push, EventName.pushToken, [
                 Constants.Push.token: hex,
                 Constants.Push.provider: "apns",

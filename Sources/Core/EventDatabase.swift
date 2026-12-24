@@ -358,6 +358,16 @@ final class EventDatabase {
         try update(ids: ids, sql: "DELETE FROM events WHERE id IN", leading: nil)
     }
 
+    /// Deletes the event if it is still waiting to be sent (not in flight). Returns whether it was.
+    @discardableResult
+    func deletePending(eventId: String) throws -> Bool {
+        let statement = try prepare("DELETE FROM events WHERE event_id = ? AND status = 0;")
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_text(statement, 1, eventId, -1, SQLITE_TRANSIENT)
+        try check(sqlite3_step(statement), expect: SQLITE_DONE)
+        return sqlite3_changes(db) > 0
+    }
+
     /// Rows left in flight by a killed process go back to pending.
     func resetInFlight() throws {
         try exec("UPDATE events SET status = 0, batch_id = NULL WHERE status = 1;")

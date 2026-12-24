@@ -390,7 +390,7 @@ final class PushTests: ComifyTestCase {
 
         core.push.setDeviceToken(Data([0x01]))
         drain(core)
-        XCTAssertEqual(rowCount(core), 2, "changed token is recorded")
+        XCTAssertEqual(rowCount(core), 1, "changed token replaces the unsent one")
         XCTAssertEqual(core.deviceContext.pushToken, "01")
 
         let payload = try XCTUnwrap(core.queue.sync {
@@ -402,6 +402,25 @@ final class PushTests: ComifyTestCase {
         XCTAssertEqual(properties["token"] as? String, "01")
         XCTAssertEqual(properties["provider"] as? String, "apns")
         XCTAssertNotNil(properties["environment"] as? String)
+    }
+
+    func testTwoTokensBeforeSendingDeliverOnlyTheLatest() throws {
+        preIssueAnonymousId()
+        let core = start()
+        core.push.setDeviceToken(Data([0xaa]))
+        core.push.setDeviceToken(Data([0xbb]))   // e.g. iOS hands over a second token right after install
+        core.record(.custom, "other", properties: nil)
+        core.flush()
+        waitUntil("sent") { MockURLProtocol.sentEvents.count == 2 }
+        let tokens = MockURLProtocol.sentEvents.filter { $0["event"] as? String == "push_token" }
+        XCTAssertEqual(tokens.count, 1, "only one push_token reaches the server")
+        XCTAssertEqual((tokens.first?["properties"] as? [String: Any])?["token"] as? String, "bb")
+
+        // Once a token has been delivered it is never removed; a later change is a new event.
+        core.push.setDeviceToken(Data([0xcc]))
+        core.flush()
+        waitUntil("sent again") { MockURLProtocol.sentEvents.count == 3 }
+        XCTAssertEqual(MockURLProtocol.sentEvents.filter { $0["event"] as? String == "push_token" }.count, 2)
     }
 
     func testNotificationServiceFileExtensionMapping() {
