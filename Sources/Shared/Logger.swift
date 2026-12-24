@@ -1,0 +1,104 @@
+import Foundation
+import os
+
+/// Verbosity of the SDK's own logs (Xcode console / Console.app, subsystem `com.comify.sdk`).
+public enum ComifyLogLevel: Int, Comparable, Sendable {
+    case off = 0, error, warn, info, debug, verbose
+
+    public static func < (lhs: ComifyLogLevel, rhs: ComifyLogLevel) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+}
+
+/// Leveled logging for every component. Never prints tokens in full.
+enum Logger {
+    enum Category: String {
+        case core, db, network, dispatcher, push, nse, identity, setup
+    }
+
+    private static let lock = NSLock()
+    private static var currentLevel: ComifyLogLevel = .error
+    private static let subsystem = "com.comify.sdk"
+
+    static var level: ComifyLogLevel {
+        get { lock.lock(); defer { lock.unlock() }; return currentLevel }
+        set { lock.lock(); currentLevel = newValue; lock.unlock() }
+    }
+
+    static func error(_ category: Category, _ message: @autoclosure () -> String) { log(.error, category, message) }
+    static func warn(_ category: Category, _ message: @autoclosure () -> String) { log(.warn, category, message) }
+    static func info(_ category: Category, _ message: @autoclosure () -> String) { log(.info, category, message) }
+    static func debug(_ category: Category, _ message: @autoclosure () -> String) { log(.debug, category, message) }
+    static func verbose(_ category: Category, _ message: @autoclosure () -> String) { log(.verbose, category, message) }
+
+    /// Printed regardless of level. Used only by `debugValidateSetup()`.
+    static func always(_ category: Category, _ message: String) {
+        os.Logger(subsystem: subsystem, category: category.rawValue).notice("\(message, privacy: .public)")
+    }
+
+    static func isEnabled(_ level: ComifyLogLevel) -> Bool {
+        level != .off && level <= self.level
+    }
+
+    private static func log(_ level: ComifyLogLevel, _ category: Category, _ message: () -> String) {
+        guard isEnabled(level) else { return }
+        let text = message()
+        let logger = os.Logger(subsystem: subsystem, category: category.rawValue)
+        switch level {
+        case .error: logger.error("\(text, privacy: .public)")
+        case .warn: logger.warning("\(text, privacy: .public)")
+        case .info: logger.info("\(text, privacy: .public)")
+        // Debug/verbose lines describe requests: shown in Xcode while debugging, but `<private>`
+        // in Console.app and sysdiagnose logs on users' devices.
+        case .debug, .verbose: logger.debug("\(text, privacy: .private)")
+        case .off: break
+        }
+    }
+
+    /// `abcd…wxyz` for secrets and push tokens.
+    static func redact(_ value: String?) -> String {
+        guard let value, value.count > 8 else { return "***" }
+        return "\(value.prefix(4))…\(value.suffix(4))"
+    }
+
+    /// Identifiers and secrets: shown as `abcd…wxyz`, enough to tell two apart while debugging.
+    private static let identifierKeys: Set<String> = [
+        "token", "pushToken", "userId", "anonymousId", "profileUserId", "deviceId", "idfv", "writeKey",
+    ]
+    /// Personal data: never shown, not even in part.
+    private static let personalKeys: Set<String> = ["email", "phone", "name"]
+    /// Objects filled by the app (user attributes): every value hidden, keys kept.
+    private static let appDataKeys: Set<String> = ["traits"]
+
+    /// A request or response body made safe to print at `.verbose`: identifiers are shortened,
+    /// personal data and traits values hidden. Anything that is not JSON prints as its size only.
+    static func redactBody(_ body: String) -> String {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(body.utf8), options: [.fragmentsAllowed]),
+              let data = try? JSONSerialization.data(withJSONObject: masked(object, hideAll: false),
+                                                     options: [.sortedKeys, .withoutEscapingSlashes, .fragmentsAllowed]) else {
+            return "<\(body.utf8.count) bytes>"
+        }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    private static func masked(_ value: Any, hideAll: Bool) -> Any {
+        switch value {
+        case let dictionary as [String: Any]:
+            var result: [String: Any] = [:]
+            for (key, item) in dictionary {
+                if hideAll || personalKeys.contains(key) || appDataKeys.contains(key) {
+                    result[key] = masked(item, hideAll: true)
+                } else if identifierKeys.contains(key), let string = item as? String {
+                    result[key] = redact(string)
+                } else {
+                    result[key] = masked(item, hideAll: false)
+                }
+            }
+            return result
+        case let array as [Any]:
+            return array.map { masked($0, hideAll: hideAll) }
+        default:
+            return hideAll ? "***" : value
+        }
+    }
+}

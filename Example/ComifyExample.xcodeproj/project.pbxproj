@@ -1,0 +1,926 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		039F3F62695E88640121E958 /* BatchDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60D5418E7F6CF1E0802AC72 /* BatchDispatcher.swift */; };
+		0494CAF8E2195E6C6F867F25 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA26898BCF31D9006B21A0B8 /* NotificationService.swift */; };
+		07D3F6B690964E38BB56103D /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = 235889943F42F948405808D5 /* Event.swift */; };
+		100B7B8662E7609BD0C79ADE /* ComifySDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; };
+		141EDFB94B54F730F35C628B /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7DF5231D58E89991C2E240DC /* UserNotificationsUI.framework */; };
+		1427A3C7A86A6578212BBB7B /* IdentityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF15B88284B4E9208128E19F /* IdentityStore.swift */; };
+		2CA528DA56827ACF8B144FD3 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = A263A94553A9312C521FD144 /* Config.swift */; };
+		3B733F2EEA865129C45720CA /* Comify.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5ED485A345E1F4404744F02 /* Comify.swift */; };
+		586348E45B440482DFB3DC16 /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4178462D3F0D08A7ADF1C11 /* ExampleApp.swift */; };
+		6299AB60FF74887BB52B2067 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E7DE5C7CB746C15A13EDB2 /* Constants.swift */; };
+		6A4D0BE71E73F2BC3F16D3CC /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F734BF41B98F5E738B1714 /* TestSupport.swift */; };
+		70F526FE6FFC484B08118507 /* DeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9E6F869E4B4C21A8F46FEA3 /* DeliveryTests.swift */; };
+		79B742047EFD7E181FFC7387 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A0F0A81A6B3F3E1A62C259 /* Logger.swift */; };
+		7DE6D42DCE295B7B3FA0591F /* Network.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58C569737887ADB58DC0FD34 /* Network.swift */; };
+		94FE1D4D0D30EC57F7161628 /* ConnectivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5320E54D6382B85ABE91B7F7 /* ConnectivityMonitor.swift */; };
+		9A9C235E9A72117AA6562E8F /* ComifySDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; };
+		AF9C1DC57DD2C8E4CEDB4897 /* DeviceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = B029C457F026ECD06FC1F50D /* DeviceContext.swift */; };
+		B402EC120D3B87CE417003C7 /* ComifySDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B7CD8FC5FD5B9F9E80EEC254 /* RichMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07BDDED85469030DDC7BE151 /* RichMedia.swift */; };
+		BB6AEEEE9F1296643C4D3B64 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DAAEA976D67D9C17FFBF3797 /* PrivacyInfo.xcprivacy */; };
+		BFED19ACF99F16F5B380ED63 /* ComifySDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		C298103C2D8B4A58E221F9C8 /* ComifySDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; };
+		C65692514EA6C0E3222575BB /* Primitives.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF466C5EFD6A257070194169 /* Primitives.swift */; };
+		C75B864113BA15F95A17FAAD /* ComifyNotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC8BD74F42FE3CD4978424EA /* ComifyNotificationService.swift */; };
+		D04C00EB82D0F3B40A714744 /* ComifyExampleNSE.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 072A10828C63CF38C53EFCA3 /* ComifyExampleNSE.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DCC9D632B64F4BC3D3EDDBC6 /* UnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B978105438E967C493AF0F /* UnitTests.swift */; };
+		DDA26623E3BC8E910B768169 /* PushHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F25D622A2302FF6DDD9867 /* PushHandler.swift */; };
+		E05B69CAE055EFD3B3AA2B32 /* EventDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845FDB59918574AB39ADACB0 /* EventDatabase.swift */; };
+		EBDA27C74DE81FC4F0D714FC /* ComifyNotificationContentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6443022667C06F0C06F821CD /* ComifyNotificationContentViewController.swift */; };
+		F3E625AB60E393B2AECC39DF /* LifecycleObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2AB6F9DEFB7C74FB5160F4C /* LifecycleObserver.swift */; };
+		FB3CD71382F8616B8460B7C8 /* ComifyCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7532CA5904D9D77DF1054CB9 /* ComifyCore.swift */; };
+		FE7CC37FA7A4D24DEB781C53 /* SafeJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1F3CAFBEA453D6DE516BE9 /* SafeJSON.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4F5DC010E7684E1076FAB87E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4224A246FDC15273A17D42C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27CB911CFC60DC06282B7B03;
+			remoteInfo = ComifySDK;
+		};
+		62F6329BE463116811346524 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4224A246FDC15273A17D42C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DBB90BC6981B73F3BE0EBDEE;
+			remoteInfo = ComifyExample;
+		};
+		8434FEA00333AF68C12437BB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4224A246FDC15273A17D42C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A4CA81AE47A7AF03BB04E336;
+			remoteInfo = ComifyExampleNSE;
+		};
+		8F6C9F4EC9E7F2384768B540 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4224A246FDC15273A17D42C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27CB911CFC60DC06282B7B03;
+			remoteInfo = ComifySDK;
+		};
+		95D4591BDA971FDC5436D4CB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4224A246FDC15273A17D42C8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27CB911CFC60DC06282B7B03;
+			remoteInfo = ComifySDK;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		57F198005967806A3D683822 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				B402EC120D3B87CE417003C7 /* ComifySDK.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C24CBF437D897D9D6DF3B9CF /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				D04C00EB82D0F3B40A714744 /* ComifyExampleNSE.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2F5BD1D9FD6BA58FA5E9FA7 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				BFED19ACF99F16F5B380ED63 /* ComifySDK.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		072A10828C63CF38C53EFCA3 /* ComifyExampleNSE.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ComifyExampleNSE.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		07BDDED85469030DDC7BE151 /* RichMedia.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RichMedia.swift; sourceTree = "<group>"; };
+		11F734BF41B98F5E738B1714 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		235889943F42F948405808D5 /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
+		5320E54D6382B85ABE91B7F7 /* ConnectivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityMonitor.swift; sourceTree = "<group>"; };
+		58C569737887ADB58DC0FD34 /* Network.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
+		5EB3D801B705E79B71C3C4AA /* ComifyExample.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComifyExample.entitlements; sourceTree = "<group>"; };
+		64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ComifySDK.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		6443022667C06F0C06F821CD /* ComifyNotificationContentViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ComifyNotificationContentViewController.swift; sourceTree = "<group>"; };
+		71F25D622A2302FF6DDD9867 /* PushHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushHandler.swift; sourceTree = "<group>"; };
+		74F5BA93DE661257897B7D6C /* ComifyExample.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ComifyExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7532CA5904D9D77DF1054CB9 /* ComifyCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComifyCore.swift; sourceTree = "<group>"; };
+		793F1B3AE100335E6366C415 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7DF5231D58E89991C2E240DC /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = DEVELOPER_DIR; };
+		845FDB59918574AB39ADACB0 /* EventDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDatabase.swift; sourceTree = "<group>"; };
+		98D4098F43F6560F65382054 /* ComifySDKTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ComifySDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		99A0F0A81A6B3F3E1A62C259 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
+		A263A94553A9312C521FD144 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		AA26898BCF31D9006B21A0B8 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		B029C457F026ECD06FC1F50D /* DeviceContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceContext.swift; sourceTree = "<group>"; };
+		B1B978105438E967C493AF0F /* UnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitTests.swift; sourceTree = "<group>"; };
+		B2AB6F9DEFB7C74FB5160F4C /* LifecycleObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifecycleObserver.swift; sourceTree = "<group>"; };
+		B5ED485A345E1F4404744F02 /* Comify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Comify.swift; sourceTree = "<group>"; };
+		B90BB47129638435B27D0591 /* ComifyExampleNSE.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComifyExampleNSE.entitlements; sourceTree = "<group>"; };
+		C60D5418E7F6CF1E0802AC72 /* BatchDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchDispatcher.swift; sourceTree = "<group>"; };
+		CC8BD74F42FE3CD4978424EA /* ComifyNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComifyNotificationService.swift; sourceTree = "<group>"; };
+		DA2FDFAD6ABDBFD9B551DE0E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		DAAEA976D67D9C17FFBF3797 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		DF466C5EFD6A257070194169 /* Primitives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Primitives.swift; sourceTree = "<group>"; };
+		E4178462D3F0D08A7ADF1C11 /* ExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleApp.swift; sourceTree = "<group>"; };
+		EB1F3CAFBEA453D6DE516BE9 /* SafeJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeJSON.swift; sourceTree = "<group>"; };
+		F5E7DE5C7CB746C15A13EDB2 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		F9E6F869E4B4C21A8F46FEA3 /* DeliveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryTests.swift; sourceTree = "<group>"; };
+		FF15B88284B4E9208128E19F /* IdentityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityStore.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		414C3619566608A704F0D139 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9A9C235E9A72117AA6562E8F /* ComifySDK.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7187DC363F6EC240E6C03475 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				141EDFB94B54F730F35C628B /* UserNotificationsUI.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8D226669E5B5B8F9A45391BA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C298103C2D8B4A58E221F9C8 /* ComifySDK.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DE841FFEA0BAB3DEE68EFBBE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100B7B8662E7609BD0C79ADE /* ComifySDK.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0EB05CB21B7FFA6DFF9EA2AD /* NotificationService */ = {
+			isa = PBXGroup;
+			children = (
+				CC8BD74F42FE3CD4978424EA /* ComifyNotificationService.swift */,
+			);
+			path = NotificationService;
+			sourceTree = "<group>";
+		};
+		1E54E45083CB0005ADED473A = {
+			isa = PBXGroup;
+			children = (
+				F5263078E4AAF8DE9A5C0D19 /* comify */,
+				59AC5375C6ECC13C90F47083 /* ComifyExample */,
+				483348C01DDD3A0D39286703 /* ComifyExampleNSE */,
+				9A10B36530815302A98B9928 /* Products */,
+				FA8AB90B3F60F138D474927C /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		483348C01DDD3A0D39286703 /* ComifyExampleNSE */ = {
+			isa = PBXGroup;
+			children = (
+				B90BB47129638435B27D0591 /* ComifyExampleNSE.entitlements */,
+				DA2FDFAD6ABDBFD9B551DE0E /* Info.plist */,
+				AA26898BCF31D9006B21A0B8 /* NotificationService.swift */,
+			);
+			path = ComifyExampleNSE;
+			sourceTree = "<group>";
+		};
+		52A7C462135D224410AB2DDB /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				C60D5418E7F6CF1E0802AC72 /* BatchDispatcher.swift */,
+				B5ED485A345E1F4404744F02 /* Comify.swift */,
+				7532CA5904D9D77DF1054CB9 /* ComifyCore.swift */,
+				A263A94553A9312C521FD144 /* Config.swift */,
+				5320E54D6382B85ABE91B7F7 /* ConnectivityMonitor.swift */,
+				B029C457F026ECD06FC1F50D /* DeviceContext.swift */,
+				845FDB59918574AB39ADACB0 /* EventDatabase.swift */,
+				FF15B88284B4E9208128E19F /* IdentityStore.swift */,
+				B2AB6F9DEFB7C74FB5160F4C /* LifecycleObserver.swift */,
+				71F25D622A2302FF6DDD9867 /* PushHandler.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		59AC5375C6ECC13C90F47083 /* ComifyExample */ = {
+			isa = PBXGroup;
+			children = (
+				5EB3D801B705E79B71C3C4AA /* ComifyExample.entitlements */,
+				E4178462D3F0D08A7ADF1C11 /* ExampleApp.swift */,
+				793F1B3AE100335E6366C415 /* Info.plist */,
+			);
+			path = ComifyExample;
+			sourceTree = "<group>";
+		};
+		699FB420AE715DE3A534EB88 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				F9E6F869E4B4C21A8F46FEA3 /* DeliveryTests.swift */,
+				11F734BF41B98F5E738B1714 /* TestSupport.swift */,
+				B1B978105438E967C493AF0F /* UnitTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		804970A3D03EF64F9ADB4AD2 /* NotificationContent */ = {
+			isa = PBXGroup;
+			children = (
+				6443022667C06F0C06F821CD /* ComifyNotificationContentViewController.swift */,
+			);
+			name = NotificationContent;
+			path = ../Sources/NotificationContent;
+			sourceTree = "<group>";
+		};
+		8D2EB99A7DE6EA7AB966B581 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				7DF5231D58E89991C2E240DC /* UserNotificationsUI.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		8F8C7B172773997EC917ADC5 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				F5E7DE5C7CB746C15A13EDB2 /* Constants.swift */,
+				235889943F42F948405808D5 /* Event.swift */,
+				99A0F0A81A6B3F3E1A62C259 /* Logger.swift */,
+				58C569737887ADB58DC0FD34 /* Network.swift */,
+				DF466C5EFD6A257070194169 /* Primitives.swift */,
+				EB1F3CAFBEA453D6DE516BE9 /* SafeJSON.swift */,
+				B1A0C8995CFFB4E850BA0438 /* Resources */,
+				07BDDED85469030DDC7BE151 /* RichMedia.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		9A10B36530815302A98B9928 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				74F5BA93DE661257897B7D6C /* ComifyExample.app */,
+				072A10828C63CF38C53EFCA3 /* ComifyExampleNSE.appex */,
+				64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */,
+				98D4098F43F6560F65382054 /* ComifySDKTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B1A0C8995CFFB4E850BA0438 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				DAAEA976D67D9C17FFBF3797 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CB6A7D28D3DCCCB8231B1E1B /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				52A7C462135D224410AB2DDB /* Core */,
+				0EB05CB21B7FFA6DFF9EA2AD /* NotificationService */,
+				8F8C7B172773997EC917ADC5 /* Shared */,
+				804970A3D03EF64F9ADB4AD2 /* NotificationContent */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F5263078E4AAF8DE9A5C0D19 /* comify */ = {
+			isa = PBXGroup;
+			children = (
+				CB6A7D28D3DCCCB8231B1E1B /* Sources */,
+				699FB420AE715DE3A534EB88 /* Tests */,
+			);
+			name = comify;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		FA8AB90B3F60F138D474927C /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				8D2EB99A7DE6EA7AB966B581 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		27CB911CFC60DC06282B7B03 /* ComifySDK */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CDCDF0EB438175193E63160D /* Build configuration list for PBXNativeTarget "ComifySDK" */;
+			buildPhases = (
+				C7A8930A9E2023CD34E488CF /* Check SDK project sync */,
+				51FFE314F49F77B4F7AC5374 /* Update client integration guide */,
+				7DBB84B47A520654CEB3E985 /* Sources */,
+				A86675AC30CD9097A8B70CAF /* Resources */,
+				7187DC363F6EC240E6C03475 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ComifySDK;
+			productName = ComifySDK;
+			productReference = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		8308486324FF10FA45D7EC10 /* ComifySDKTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 607A0BF2563E89F51594F08C /* Build configuration list for PBXNativeTarget "ComifySDKTests" */;
+			buildPhases = (
+				214CB66117A047948DCA6470 /* Sources */,
+				8D226669E5B5B8F9A45391BA /* Frameworks */,
+				57F198005967806A3D683822 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				3A475740EE8DE25ADACFAA00 /* PBXTargetDependency */,
+				A92A548D7ED4BF841BECBA38 /* PBXTargetDependency */,
+			);
+			name = ComifySDKTests;
+			productName = ComifySDKTests;
+			productReference = 98D4098F43F6560F65382054 /* ComifySDKTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A4CA81AE47A7AF03BB04E336 /* ComifyExampleNSE */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7693D3F82012E5CDAE95B744 /* Build configuration list for PBXNativeTarget "ComifyExampleNSE" */;
+			buildPhases = (
+				73A2EF4848C792D091F597C4 /* Sources */,
+				414C3619566608A704F0D139 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				29AC0B030DD7AB4114189F73 /* PBXTargetDependency */,
+			);
+			name = ComifyExampleNSE;
+			productName = ComifyExampleNSE;
+			productReference = 072A10828C63CF38C53EFCA3 /* ComifyExampleNSE.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		DBB90BC6981B73F3BE0EBDEE /* ComifyExample */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E8842F59EC6FA59D9FF290B /* Build configuration list for PBXNativeTarget "ComifyExample" */;
+			buildPhases = (
+				A47188254943B99270059895 /* Sources */,
+				DE841FFEA0BAB3DEE68EFBBE /* Frameworks */,
+				C24CBF437D897D9D6DF3B9CF /* Embed Foundation Extensions */,
+				F2F5BD1D9FD6BA58FA5E9FA7 /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A1403B5F3789675DC5826CA6 /* PBXTargetDependency */,
+				FB2B5572EC978EA7E99C23CB /* PBXTargetDependency */,
+			);
+			name = ComifyExample;
+			productName = ComifyExample;
+			productReference = 74F5BA93DE661257897B7D6C /* ComifyExample.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4224A246FDC15273A17D42C8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					27CB911CFC60DC06282B7B03 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					8308486324FF10FA45D7EC10 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					A4CA81AE47A7AF03BB04E336 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					DBB90BC6981B73F3BE0EBDEE = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = CB23C5518E8F7614FE78B1E4 /* Build configuration list for PBXProject "ComifyExample" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1E54E45083CB0005ADED473A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9A10B36530815302A98B9928 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				27CB911CFC60DC06282B7B03 /* ComifySDK */,
+				DBB90BC6981B73F3BE0EBDEE /* ComifyExample */,
+				A4CA81AE47A7AF03BB04E336 /* ComifyExampleNSE */,
+				8308486324FF10FA45D7EC10 /* ComifySDKTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A86675AC30CD9097A8B70CAF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB6AEEEE9F1296643C4D3B64 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		51FFE314F49F77B4F7AC5374 /* Update client integration guide */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Update client integration guide";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Maintainer-only step; skipped when the internal scripts are not present.\nSCRIPT=\"${SRCROOT}/../scripts/update-client-readme.py\"\n[ -f \"$SCRIPT\" ] || exit 0\n/usr/bin/python3 \"$SCRIPT\"\n";
+		};
+		C7A8930A9E2023CD34E488CF /* Check SDK project sync */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Check SDK project sync";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# Maintainer-only step; skipped when the internal scripts are not present.\nSCRIPT=\"${SRCROOT}/../scripts/check-project-sync.py\"\n[ -f \"$SCRIPT\" ] || exit 0\n/usr/bin/python3 \"$SCRIPT\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		214CB66117A047948DCA6470 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70F526FE6FFC484B08118507 /* DeliveryTests.swift in Sources */,
+				6A4D0BE71E73F2BC3F16D3CC /* TestSupport.swift in Sources */,
+				DCC9D632B64F4BC3D3EDDBC6 /* UnitTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73A2EF4848C792D091F597C4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0494CAF8E2195E6C6F867F25 /* NotificationService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7DBB84B47A520654CEB3E985 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				039F3F62695E88640121E958 /* BatchDispatcher.swift in Sources */,
+				3B733F2EEA865129C45720CA /* Comify.swift in Sources */,
+				FB3CD71382F8616B8460B7C8 /* ComifyCore.swift in Sources */,
+				C75B864113BA15F95A17FAAD /* ComifyNotificationService.swift in Sources */,
+				2CA528DA56827ACF8B144FD3 /* Config.swift in Sources */,
+				94FE1D4D0D30EC57F7161628 /* ConnectivityMonitor.swift in Sources */,
+				6299AB60FF74887BB52B2067 /* Constants.swift in Sources */,
+				AF9C1DC57DD2C8E4CEDB4897 /* DeviceContext.swift in Sources */,
+				07D3F6B690964E38BB56103D /* Event.swift in Sources */,
+				E05B69CAE055EFD3B3AA2B32 /* EventDatabase.swift in Sources */,
+				1427A3C7A86A6578212BBB7B /* IdentityStore.swift in Sources */,
+				F3E625AB60E393B2AECC39DF /* LifecycleObserver.swift in Sources */,
+				79B742047EFD7E181FFC7387 /* Logger.swift in Sources */,
+				7DE6D42DCE295B7B3FA0591F /* Network.swift in Sources */,
+				C65692514EA6C0E3222575BB /* Primitives.swift in Sources */,
+				DDA26623E3BC8E910B768169 /* PushHandler.swift in Sources */,
+				FE7CC37FA7A4D24DEB781C53 /* SafeJSON.swift in Sources */,
+				EBDA27C74DE81FC4F0D714FC /* ComifyNotificationContentViewController.swift in Sources */,
+				B7CD8FC5FD5B9F9E80EEC254 /* RichMedia.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A47188254943B99270059895 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				586348E45B440482DFB3DC16 /* ExampleApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		29AC0B030DD7AB4114189F73 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27CB911CFC60DC06282B7B03 /* ComifySDK */;
+			targetProxy = 95D4591BDA971FDC5436D4CB /* PBXContainerItemProxy */;
+		};
+		3A475740EE8DE25ADACFAA00 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27CB911CFC60DC06282B7B03 /* ComifySDK */;
+			targetProxy = 8F6C9F4EC9E7F2384768B540 /* PBXContainerItemProxy */;
+		};
+		A1403B5F3789675DC5826CA6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27CB911CFC60DC06282B7B03 /* ComifySDK */;
+			targetProxy = 4F5DC010E7684E1076FAB87E /* PBXContainerItemProxy */;
+		};
+		A92A548D7ED4BF841BECBA38 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DBB90BC6981B73F3BE0EBDEE /* ComifyExample */;
+			targetProxy = 62F6329BE463116811346524 /* PBXContainerItemProxy */;
+		};
+		FB2B5572EC978EA7E99C23CB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A4CA81AE47A7AF03BB04E336 /* ComifyExampleNSE */;
+			targetProxy = 8434FEA00333AF68C12437BB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0129AD52BFFEFD79F6EE0800 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.sdk;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		06B663F8E2ADBBA492A822CB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUILD_LIBRARY_FOR_DISTRIBUTION = NO;
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = "-lsqlite3";
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.sdk;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		13BF1D6FF872A7D981C79F99 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ComifyExample/ComifyExample.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = ComifyExample/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.example;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5959DC7E829E6B64235ECFF3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		5D5781E4DDDE9B60F50A9BE1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = ComifyExample/ComifyExample.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = ComifyExample/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.example;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		63283A97B2542A1B7997CE52 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ComifyExampleNSE/ComifyExampleNSE.entitlements;
+				INFOPLIST_FILE = ComifyExampleNSE/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.example.nse;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7004DBCE08A75EC3D49B883D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.sdk.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ComifyExample.app/ComifyExample";
+			};
+			name = Debug;
+		};
+		714A2481F35FFEC5E19FDB73 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.sdk.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ComifyExample.app/ComifyExample";
+			};
+			name = Release;
+		};
+		77103E7C24BA8B12EB8E88C3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8211EA930ED9671DA660E176 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = ComifyExampleNSE/ComifyExampleNSE.entitlements;
+				INFOPLIST_FILE = ComifyExampleNSE/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.comify.example.nse;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		607A0BF2563E89F51594F08C /* Build configuration list for PBXNativeTarget "ComifySDKTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7004DBCE08A75EC3D49B883D /* Debug */,
+				714A2481F35FFEC5E19FDB73 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7693D3F82012E5CDAE95B744 /* Build configuration list for PBXNativeTarget "ComifyExampleNSE" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8211EA930ED9671DA660E176 /* Debug */,
+				63283A97B2542A1B7997CE52 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8E8842F59EC6FA59D9FF290B /* Build configuration list for PBXNativeTarget "ComifyExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				13BF1D6FF872A7D981C79F99 /* Debug */,
+				5D5781E4DDDE9B60F50A9BE1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CB23C5518E8F7614FE78B1E4 /* Build configuration list for PBXProject "ComifyExample" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				77103E7C24BA8B12EB8E88C3 /* Debug */,
+				5959DC7E829E6B64235ECFF3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CDCDF0EB438175193E63160D /* Build configuration list for PBXNativeTarget "ComifySDK" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0129AD52BFFEFD79F6EE0800 /* Debug */,
+				06B663F8E2ADBBA492A822CB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4224A246FDC15273A17D42C8 /* Project object */;
+}
