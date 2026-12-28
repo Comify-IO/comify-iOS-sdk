@@ -12,11 +12,13 @@ struct Event {
     /// Communication preferences (`email`, `sms`, … → true/false), identify only. Sent as the
     /// event's `preferences`, beside `traits`, never inside them.
     var preferences: [String: Bool]? = nil
+    /// Push registration (`token`, `provider`, `environment`, `appId`, `enabled`), identify only.
+    var push: [String: Any]? = nil
 
     var eventId: String { stamp.eventId }
 
-    /// Login, `Comify.setProfile` and `Comify.setPreferences` are an `identify` (properties become
-    /// traits); `Comify.screen` is a `screen` (the name goes in `name`). Everything else, including
+    /// Login, `Comify.setProfile`, `Comify.setPreferences` and push registration are an `identify`
+    /// (properties become traits); `Comify.screen` is a `screen` (the name goes in `name`). Everything else, including
     /// logout, lifecycle and push events, is a `track`.
     var collectorType: String {
         switch type {
@@ -36,6 +38,7 @@ struct Event {
         case CollectorType.identify:
             if let properties { object["traits"] = properties }
             if let preferences, !preferences.isEmpty { object["preferences"] = preferences }
+            if let push { object[Constants.Push.registration] = push }
         case CollectorType.screen:
             object["name"] = name
             if let properties { object["properties"] = properties }

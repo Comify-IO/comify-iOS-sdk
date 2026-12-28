@@ -156,7 +156,7 @@ final class ComifyCore {
                     self?.dispatcher.connectivityRestored()
                 }
                 connectivity.start()
-                deviceContext.refreshPushPermission()
+                refreshPushPermission()
                 deviceContext.resolveInstallSource()
                 push.registerCarouselCategory()
                 runOnMain { self.startLifecycleObserver() }
@@ -341,7 +341,7 @@ final class ComifyCore {
 
     /// Must be called on `queue`. `preferences` only apply to identify events (empty → not sent).
     func enqueue(_ type: EventType, _ name: String, _ properties: [String: Any]?, _ stamp: EventStamp,
-                 preferences: [String: Bool]? = nil) {
+                 preferences: [String: Bool]? = nil, push: [String: Any]? = nil) {
         dispatchPrecondition(condition: .onQueue(queue))
         guard !isOptedOut else { return }
         let currentAnonymousId = anonymousId
@@ -355,7 +355,8 @@ final class ComifyCore {
                           type: type,
                           name: name,
                           properties: properties,
-                          preferences: preferences?.isEmpty == false ? preferences : nil)
+                          preferences: preferences?.isEmpty == false ? preferences : nil,
+                          push: push)
         guard let payload = event.encoded() else {
             Logger.error(.core, "Could not encode event \(name); dropped")
             return
@@ -365,6 +366,16 @@ final class ComifyCore {
                          anonymousId: currentAnonymousId, userId: userId, anonymousEpoch: identity.anonymousEpoch,
                          profile: profile))
         if currentAnonymousId == nil && config != nil { fetchAnonymousIdIfNeeded() }
+    }
+
+    /// Reads the notification permission; if it switched on or off, records the push registration
+    /// again with the new `enabled`.
+    private func refreshPushPermission() {
+        deviceContext.refreshPushPermission { [weak self] in
+            guard let self else { return }
+            let enabled = PushHandler.isEnabled(permission: deviceContext.pushPermission)
+            queue.async { self.push.permissionChanged(enabled: enabled) }
+        }
     }
 
     /// Removes a recorded event that has not been sent: from the memory buffer, or from the DB
@@ -524,7 +535,7 @@ final class ComifyCore {
 //            if config?.trackLifecycleEvents == true {
 //                enqueue(.lifecycle, EventName.appForeground, nil, .capture(clock))
 //            }
-            deviceContext.refreshPushPermission()
+            refreshPushPermission()
             commitPending()
             dispatcher.flush(.foreground)
         }
