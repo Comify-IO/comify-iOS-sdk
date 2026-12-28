@@ -90,7 +90,9 @@ enum Constants {
         static let profileUserId = prefix + "profileUserId"
         /// Current anonymous session number; increases at each logout.
         static let anonymousEpoch = prefix + "anonymousEpoch"
+        /// Last push token, and the last push registration recorded (all its fields), to send only changes.
         static let pushToken = prefix + "pushToken"
+        static let pushRegistration = prefix + "pushRegistration"
         /// Retired boot-session keys (boot data is no longer sent); removed on launch.
         static let legacyBootId = prefix + "bootId"
         static let legacyLastUptime = prefix + "lastUptime"
@@ -109,9 +111,13 @@ enum Constants {
         /// declares it in `UNNotificationExtensionCategory`.
         static let carouselCategory = "COMIFY_CAROUSEL"
         static let actionId = "action_id"
+        /// `push` object of the push-registration identify.
+        static let registration = "push"
         static let token = "token"
         static let provider = "provider"
         static let environment = "environment"
+        static let appId = "appId"
+        static let enabled = "enabled"
     }
 
     enum Meta {
@@ -152,6 +158,7 @@ enum EventName {
     /// Identify recorded by `Comify.setPreferences` (communication preferences, no traits).
     static let preferences = "preferences"
     static let userLogout = "user_logout"
+    /// Push registration: sent as an `identify` carrying a `push` object (internal name only).
     static let pushToken = "push_token"
     static let pushOpened = "push_opened"
 }

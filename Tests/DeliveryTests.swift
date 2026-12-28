@@ -373,7 +373,30 @@ final class PushTests: ComifyTestCase {
         XCTAssertEqual(rowCount(core), 0)
     }
 
-    func testTokenRecordedOnlyWhenItChanges() throws {
+    private var sentRegistrations: [[String: Any]] {
+        MockURLProtocol.sentEvents.compactMap { $0["push"] as? [String: Any] }
+    }
+
+    func testPushRegistrationIsAnIdentifyWithPushObject() throws {
+        preIssueAnonymousId()
+        let core = start()
+        core.push.setDeviceToken(Data([0xde, 0xad, 0xbe, 0xef]))
+        core.flush()
+        waitUntil("sent") { MockURLProtocol.sentEvents.count == 1 }
+        let event = try XCTUnwrap(MockURLProtocol.sentEvents.first)
+        XCTAssertEqual(event["type"] as? String, "identify")
+        XCTAssertNil(event["event"], "no more track push_token")
+        XCTAssertNil(event["traits"])
+        let push = try XCTUnwrap(event["push"] as? [String: Any])
+        XCTAssertEqual(push["token"] as? String, "deadbeef")
+        XCTAssertEqual(push["provider"] as? String, "apns")
+        XCTAssertTrue(["sandbox", "production"].contains(push["environment"] as? String ?? ""),
+                      "collector accepts only sandbox or production")
+        XCTAssertNotNil(push["appId"] as? String)
+        XCTAssertEqual(push["enabled"] as? Bool, false, "permission not granted in tests")
+    }
+
+    func testRegistrationRecordedOnlyWhenTokenOrEnabledChanges() {
         preIssueAnonymousId()
         MockURLProtocol.handler = { _, _ in .status(503) } // keep rows queued so they can be counted
         let core = start()
@@ -385,42 +408,49 @@ final class PushTests: ComifyTestCase {
 
         testClock.now = testClock.now.addingTimeInterval(25 * 3600)
         core.push.setDeviceToken(token)
+        core.queue.sync { core.push.permissionChanged(enabled: false) }
         drain(core)
-        XCTAssertEqual(rowCount(core), 1, "no periodic resend")
+        XCTAssertEqual(rowCount(core), 1, "no periodic resend, no change")
+
+        core.queue.sync { core.push.permissionChanged(enabled: true) }
+        drain(core)
+        XCTAssertEqual(rowCount(core), 1, "enabled changed: the unsent registration is replaced")
+        XCTAssertTrue(defaults.string(forKey: Constants.DefaultsKey.pushRegistration)?.contains("enabled=true") == true)
 
         core.push.setDeviceToken(Data([0x01]))
         drain(core)
         XCTAssertEqual(rowCount(core), 1, "changed token replaces the unsent one")
         XCTAssertEqual(core.deviceContext.pushToken, "01")
-
-        let payload = try XCTUnwrap(core.queue.sync {
-            core.storage.perform("read") { try $0.fetchNextBatch(limit: 10, maxBytes: 10_000) }
-        }??.rows.last?.payload)
-        let event = try XCTUnwrap(JSONSerialization.jsonObject(with: payload) as? [String: Any])
-        XCTAssertEqual(event["event"] as? String, "push_token")
-        let properties = try XCTUnwrap(event["properties"] as? [String: Any])
-        XCTAssertEqual(properties["token"] as? String, "01")
-        XCTAssertEqual(properties["provider"] as? String, "apns")
-        XCTAssertNotNil(properties["environment"] as? String)
     }
 
-    func testTwoTokensBeforeSendingDeliverOnlyTheLatest() throws {
+    func testPermissionChangeWithoutTokenRecordsNothing() {
+        preIssueAnonymousId()
+        let core = start()
+        core.queue.sync { core.push.permissionChanged(enabled: true) }
+        drain(core)
+        XCTAssertEqual(rowCount(core), 0)
+    }
+
+    func testOnlyTheLatestUnsentRegistrationIsDelivered() throws {
         preIssueAnonymousId()
         let core = start()
         core.push.setDeviceToken(Data([0xaa]))
         core.push.setDeviceToken(Data([0xbb]))   // e.g. iOS hands over a second token right after install
+        core.queue.sync { core.push.permissionChanged(enabled: true) }
         core.record(.custom, "other", properties: nil)
         core.flush()
         waitUntil("sent") { MockURLProtocol.sentEvents.count == 2 }
-        let tokens = MockURLProtocol.sentEvents.filter { $0["event"] as? String == "push_token" }
-        XCTAssertEqual(tokens.count, 1, "only one push_token reaches the server")
-        XCTAssertEqual((tokens.first?["properties"] as? [String: Any])?["token"] as? String, "bb")
+        XCTAssertEqual(sentRegistrations.count, 1, "only one push registration reaches the server")
+        XCTAssertEqual(sentRegistrations.first?["token"] as? String, "bb")
+        XCTAssertEqual(sentRegistrations.first?["enabled"] as? Bool, true)
 
-        // Once a token has been delivered it is never removed; a later change is a new event.
-        core.push.setDeviceToken(Data([0xcc]))
+        // Once delivered it is never removed; turning notifications off is a new registration.
+        core.queue.sync { core.push.permissionChanged(enabled: false) }
         core.flush()
         waitUntil("sent again") { MockURLProtocol.sentEvents.count == 3 }
-        XCTAssertEqual(MockURLProtocol.sentEvents.filter { $0["event"] as? String == "push_token" }.count, 2)
+        XCTAssertEqual(sentRegistrations.count, 2)
+        XCTAssertEqual(sentRegistrations.last?["token"] as? String, "bb")
+        XCTAssertEqual(sentRegistrations.last?["enabled"] as? Bool, false)
     }
 
     func testNotificationServiceFileExtensionMapping() {

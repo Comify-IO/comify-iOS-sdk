@@ -6,9 +6,9 @@ import UserNotifications
 final class PushHandler {
     /// Set once by ComifyCore.init, before the core is shared with any other thread.
     weak var core: ComifyCore?
-    /// `messageId` of the last recorded push_token, so a newer token can replace it while it is
-    /// still unsent. Core queue only.
-    private var lastTokenEventId: String?
+    /// `messageId` of the last recorded push registration, so a newer one can replace it while it
+    /// is still unsent. Core queue only.
+    private var lastRegistrationEventId: String?
 
     static func hexString(_ token: Data) -> String {
         token.map { String(format: "%02x", $0) }.joined()
@@ -31,30 +31,55 @@ final class PushHandler {
         }
     }
 
-    /// Records `push_token` (as a track event in the normal batch) on first registration and
-    /// whenever the token changes. No periodic resend. If the previous push_token has not been
-    /// sent yet (iOS can hand over two tokens right after install), it is replaced, so the server
-    /// receives only the current token.
+    /// Push registration: an `identify` with a `push` object `{token, provider, environment, appId,
+    /// enabled}`. Recorded on the first token, when the token changes and when notifications are
+    /// switched on or off; never periodically. If the previous registration has not been sent yet
+    /// (iOS can hand over two tokens right after install), it is replaced, so the server receives
+    /// only the current state.
     func setDeviceToken(_ token: Data) {
         guard let core else { return }
         let hex = Self.hexString(token)
         core.deviceContext.pushToken = hex
         let stamp = EventStamp.capture(core.clock)
-        core.queue.async {
-            let defaults = core.environment.defaults
-            guard defaults.string(forKey: Constants.DefaultsKey.pushToken) != hex, !core.isOptedOut else { return }
-            if let previous = self.lastTokenEventId, core.dropUnsent(eventId: previous) {
-                Logger.info(.push, "Unsent push token replaced by a newer one")
-            }
-            self.lastTokenEventId = stamp.eventId
-            core.enqueue(.push, EventName.pushToken, [
-                Constants.Push.token: hex,
-                Constants.Push.provider: "apns",
-                Constants.Push.environment: Self.apnsEnvironment,
-            ], stamp)
-            defaults.set(hex, forKey: Constants.DefaultsKey.pushToken)
-            Logger.info(.push, "Push token recorded \(Logger.redact(hex))")
+        let enabled = Self.isEnabled(permission: core.deviceContext.pushPermission)
+        core.queue.async { self.recordIfChanged(token: hex, enabled: enabled, stamp: stamp) }
+    }
+
+    /// Notification permission changed (checked at launch and on foreground). Must be called on the core queue.
+    func permissionChanged(enabled: Bool) {
+        guard let core, let token = core.environment.defaults.string(forKey: Constants.DefaultsKey.pushToken)
+                ?? core.deviceContext.pushToken else { return }
+        recordIfChanged(token: token, enabled: enabled, stamp: .capture(core.clock))
+    }
+
+    /// Notifications count as enabled when the user allowed them, fully or quietly.
+    static func isEnabled(permission: String) -> Bool {
+        ["authorized", "provisional", "ephemeral"].contains(permission)
+    }
+
+    /// Core queue only.
+    private func recordIfChanged(token: String, enabled: Bool, stamp: EventStamp) {
+        guard let core, !core.isOptedOut else { return }
+        let defaults = core.environment.defaults
+        let push: [String: Any] = [
+            Constants.Push.token: token,
+            Constants.Push.provider: "apns",
+            Constants.Push.environment: Self.apnsEnvironment,
+            Constants.Push.appId: Bundle.main.bundleIdentifier ?? "",
+            Constants.Push.enabled: enabled,
+        ]
+        // Any difference from the last recorded registration (token, enabled, environment, appId,
+        // or a format change in a newer SDK) records it again.
+        let signature = Self.signature(push)
+        guard defaults.string(forKey: Constants.DefaultsKey.pushRegistration) != signature else { return }
+        if let previous = lastRegistrationEventId, core.dropUnsent(eventId: previous) {
+            Logger.info(.push, "Unsent push registration replaced by a newer one")
         }
+        lastRegistrationEventId = stamp.eventId
+        core.enqueue(.identity, EventName.pushToken, nil, stamp, push: push)
+        defaults.set(token, forKey: Constants.DefaultsKey.pushToken)
+        defaults.set(signature, forKey: Constants.DefaultsKey.pushRegistration)
+        Logger.info(.push, "Push registration recorded \(Logger.redact(token)) enabled=\(enabled)")
     }
 
     /// On initialize: puts the last known token into the device context. Must be called on the core queue.
@@ -63,10 +88,20 @@ final class PushHandler {
         core.deviceContext.pushToken = hex
     }
 
-    /// APNs environment of this build, from the `aps-environment` entitlement in the embedded
-    /// provisioning profile: "development" (sandbox) for Xcode/ad-hoc development builds,
-    /// "production" for App Store and TestFlight builds (which carry no embedded profile).
+    /// Stable text form of a registration, to tell whether it changed.
+    static func signature(_ push: [String: Any]) -> String {
+        push.keys.sorted().map { "\($0)=\(push[$0] ?? "")" }.joined(separator: "|")
+    }
+
+    /// APNs server this build's tokens belong to, as the collector names it: "sandbox" for
+    /// Xcode/ad-hoc development builds (`aps-environment` = development in the embedded
+    /// provisioning profile), "production" for App Store and TestFlight builds (no embedded profile).
     static let apnsEnvironment: String = {
+        apsEnvironment == "development" ? "sandbox" : "production"
+    }()
+
+    /// The `aps-environment` entitlement value ("development" or "production").
+    private static let apsEnvironment: String = {
         guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
               let data = try? Data(contentsOf: url) else {
             #if targetEnvironment(simulator)

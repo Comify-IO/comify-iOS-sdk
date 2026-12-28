@@ -326,7 +326,7 @@ first image.
 |---|---|---|
 | `app_installed`, `app_launched`, `app_foreground`, `app_background` | First launch after install, launch, foreground, background | `trackLifecycleEvents = true` |
 | `user_login`, `user_logout` | `Comify.login` / `Comify.logout` | Nothing |
-| `push_token` | The APNs token changes, and at least every 24 h | `setDeviceToken` forwarded |
+| Push registration (`identify` with a `push` object: token, provider, environment, appId, enabled) | First token, the token changes, or notifications are switched on or off | `setDeviceToken` forwarded |
 | `push_opened` | The user taps a Comify notification | `handleNotificationResponse` forwarded |
 <!-- /AUTO:events -->
 
