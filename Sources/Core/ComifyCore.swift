@@ -119,6 +119,7 @@ final class ComifyCore {
         publicLock.lock()
         publicOptOutDefault = resolved.optOutByDefault
         publicLock.unlock()
+        push.appGroup = resolved.appGroup
         if environment.observeSystem {
             runOnMain { self.deviceContext.captureMainThreadValues() }
         }

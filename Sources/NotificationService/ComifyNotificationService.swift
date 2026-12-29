@@ -3,7 +3,8 @@ import UniformTypeIdentifiers
 import UserNotifications
 
 /// Rich push for the Notification Service Extension: downloads the payload's media
-/// (image, GIF, video, audio, or a carousel of images) and attaches it. Records no events.
+/// (image, GIF, video, audio, or a carousel of images) and attaches it, and registers the
+/// notification category for the payload's action buttons. Records no events.
 ///
 /// ```swift
 /// import ComifySDK
@@ -40,7 +41,7 @@ open class ComifyNotificationService: UNNotificationServiceExtension {
         // All items download in parallel; finish() attaches whatever arrived, in payload order.
         for (index, item) in RichMedia.items(in: payload).enumerated() {
             group.enter()
-            downloadAttachment(url: item.url, mediaType: item.type, identifier: "comify-media-\(index)") { [weak self] attachment in
+            downloadAttachment(url: item.url, mediaType: item.type, identifier: "\(Constants.Push.attachmentPrefix)\(index)") { [weak self] attachment in
                 if let attachment, let self {
                     self.lock.lock()
                     self.downloaded[index] = attachment
@@ -57,7 +58,7 @@ open class ComifyNotificationService: UNNotificationServiceExtension {
         let running = tasks
         lock.unlock()
         running.forEach { $0.cancel() }
-        finish()
+        finish(quick: true)
     }
 
     // MARK: Rich media
@@ -75,7 +76,7 @@ open class ComifyNotificationService: UNNotificationServiceExtension {
                 return completion(nil)
             }
             // iOS infers the attachment type from the file extension: rename before the temp file is removed.
-            let ext = RichMedia.fileExtension(mediaType: mediaType ?? response?.mimeType, url: url)
+            let ext = RichMedia.fileExtension(mediaType: RichMedia.resolvedType(payload: mediaType, response: response?.mimeType), url: url)
             let size = ((try? FileManager.default.attributesOfItem(atPath: location.path))?[.size] as? NSNumber)?.int64Value ?? 0
             guard size > 0, size <= RichMedia.maxBytes(forExtension: ext) else {
                 Logger.warn(.nse, "Media skipped: \(size) bytes is empty or over the iOS limit for .\(ext)")
@@ -104,22 +105,69 @@ open class ComifyNotificationService: UNNotificationServiceExtension {
         task.resume()
     }
 
-    private func finish() {
+    /// Delivers the notification once. `quick` (time is running out) skips the button-category
+    /// registration so the text and any attachments still show.
+    private func finish(quick: Bool = false) {
         lock.lock()
         guard !finished else { return lock.unlock() }
         finished = true
         let attachments = downloaded.keys.sorted().compactMap { downloaded[$0] }
-        if let bestAttempt, !attachments.isEmpty {
-            bestAttempt.attachments = attachments
-            // Two or more images: show them in the carousel (Notification Content Extension),
-            // unless the server already chose a category.
-            if attachments.count >= 2 && bestAttempt.categoryIdentifier.isEmpty {
-                bestAttempt.categoryIdentifier = Constants.Push.carouselCategory
+        let payload = originalContent?.userInfo[Constants.Push.payloadKey] as? [String: Any]
+        let buttons = payload.map(PushPayload.buttons) ?? []
+        let actionCategory = quick ? nil : payload.flatMap(PushPayload.actionCategoryIdentifier)
+        if let bestAttempt {
+            if !attachments.isEmpty { bestAttempt.attachments = attachments }
+            if let actionCategory {
+                // Buttons need their own category; they take precedence over the carousel.
+                bestAttempt.categoryIdentifier = actionCategory
+            } else if attachments.count >= 2 {
+                // Two or more images: show them in the carousel (Notification Content Extension),
+                // unless the server chose another category of its own.
+                let category = bestAttempt.categoryIdentifier
+                if category.isEmpty || category == Constants.Push.carouselCategory {
+                    bestAttempt.categoryIdentifier = Constants.Push.carouselCategory
+                }
+            } else if bestAttempt.categoryIdentifier == Constants.Push.carouselCategory {
+                // A carousel whose images mostly failed: the standard look (one image or text) beats
+                // an empty carousel.
+                bestAttempt.categoryIdentifier = ""
             }
         }
         let handler = contentHandler
         let content: UNNotificationContent? = bestAttempt ?? originalContent
         lock.unlock()
-        if let handler, let content { handler(content) }
+        guard let handler, let content else { return }
+        if let actionCategory {
+            Self.registerActionCategory(actionCategory, buttons: buttons) { handler(content) }
+        } else {
+            handler(content)
+        }
+    }
+
+    // MARK: Action buttons
+
+    /// Registers the category for this message's buttons before the notification is shown, keeping
+    /// the app's own categories and the newest few Comify button categories (ids embed a
+    /// time-ordered message id, so sorting by id keeps the most recent).
+    private static func registerActionCategory(_ identifier: String, buttons: [PushPayload.Button],
+                                               completion: @escaping () -> Void) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationCategories { existing in
+            let actions = buttons.map { button in
+                UNNotificationAction(identifier: button.id, title: button.title,
+                                     options: button.link != nil ? [.foreground] : [])
+            }
+            let category = UNNotificationCategory(identifier: identifier, actions: actions, intentIdentifiers: [], options: [])
+            let prefix = Constants.Push.actionCategoryPrefix + "."
+            var categories = existing.filter { !$0.identifier.hasPrefix(prefix) }
+            let recent = existing
+                .filter { $0.identifier.hasPrefix(prefix) && $0.identifier != identifier }
+                .sorted { $0.identifier > $1.identifier }
+                .prefix(9)
+            categories.formUnion(recent)
+            categories.insert(category)
+            center.setNotificationCategories(categories)
+            completion()
+        }
     }
 }

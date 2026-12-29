@@ -9,6 +9,13 @@ final class PushHandler {
     /// `messageId` of the last recorded push registration, so a newer one can replace it while it
     /// is still unsent. Core queue only.
     private var lastRegistrationEventId: String?
+    private let appGroupLock = NSLock()
+    private var storedAppGroup: String?
+    /// `ComifyConfig.appGroup`; read on whichever thread delivers notification responses.
+    var appGroup: String? {
+        get { appGroupLock.lock(); defer { appGroupLock.unlock() }; return storedAppGroup }
+        set { appGroupLock.lock(); storedAppGroup = newValue; appGroupLock.unlock() }
+    }
 
     static func hexString(_ token: Data) -> String {
         token.map { String(format: "%02x", $0) }.joined()
@@ -20,7 +27,7 @@ final class PushHandler {
 
     /// Adds the carousel category to the app's notification categories, keeping the
     /// app's own. If the app later calls `setNotificationCategories` itself, it must include
-    /// `COMIFY_CAROUSEL` or carousels fall back to a single image.
+    /// `comify_carousel` or carousels fall back to a single image.
     func registerCarouselCategory() {
         let center = UNUserNotificationCenter.current()
         center.getNotificationCategories { existing in
@@ -121,20 +128,36 @@ final class PushHandler {
     }()
 
     /// Records `push_opened` for Comify notifications and returns the deep link, if any.
-    func handleResponse(actionIdentifier: String, userInfo: [AnyHashable: Any]) -> URL? {
+    /// Records `push_opened` for Comify notifications and returns the link to open: the
+    /// notification's link for a tap on the notification, the button's own link for a button
+    /// (nil for a button without one, and for dismiss).
+    func handleResponse(actionIdentifier: String, userInfo: [AnyHashable: Any], notificationId: String? = nil) -> URL? {
         guard let core, let payload = Self.comifyPayload(userInfo) else { return nil }
         let action: String
+        let link: URL?
         switch actionIdentifier {
-        case UNNotificationDefaultActionIdentifier: action = "default"
-        case UNNotificationDismissActionIdentifier: action = "dismiss"
-        default: action = actionIdentifier
+        case UNNotificationDefaultActionIdentifier:
+            action = "default"
+            link = tappedCarouselLink(payload, notificationId: notificationId) ?? PushPayload.deepLink(payload)
+        case UNNotificationDismissActionIdentifier:
+            action = "dismiss"
+            link = nil
+        default:
+            action = actionIdentifier
+            link = PushPayload.buttons(payload).first { $0.id == actionIdentifier }?.link
         }
         var properties: [String: Any] = [Constants.Push.actionId: action]
-        properties[Constants.Push.campaignId] = payload[Constants.Push.campaignId]
-        properties[Constants.Push.messageId] = payload[Constants.Push.messageId]
+        properties[Constants.Push.openedCampaignId] = PushPayload.campaignId(payload)
+        properties[Constants.Push.openedMessageId] = PushPayload.messageId(payload)
         core.record(.push, EventName.pushOpened, properties: properties)
+        return link
+    }
 
-        guard let link = payload[Constants.Push.deepLink] as? String else { return nil }
-        return URL(string: link)
+    /// The link of the carousel image the user tapped, left in the App Group by the content extension.
+    private func tappedCarouselLink(_ payload: [String: Any], notificationId: String?) -> URL? {
+        guard let notificationId, let appGroup,
+              let position = CarouselTap.take(notificationId: notificationId, appGroup: appGroup) else { return nil }
+        let items = PushPayload.carouselItems(payload)
+        return items.indices.contains(position) ? items[position].link : nil
     }
 }

@@ -99,18 +99,45 @@ enum Constants {
     }
 
     enum Push {
+        /// Payload v1, the only push structure the SDK reads:
+        /// `comify: {v, id, campaign, link?, media?: {type, url}, carousel?: [...], buttons?: [...]}`.
         static let payloadKey = "comify"
-        static let campaignId = "campaign_id"
-        static let messageId = "message_id"
-        static let deepLink = "deep_link"
-        static let mediaURL = "media_url"
-        static let mediaType = "media_type"
-        /// Carousel: list of URL strings or `{"url", "type"}` objects.
-        static let mediaList = "media"
-        /// Category the Notification Service Extension sets for 2+ images; the content extension
-        /// declares it in `UNNotificationExtensionCategory`.
-        static let carouselCategory = "COMIFY_CAROUSEL"
+        static let version = "v"
+        static let id = "id"
+        static let campaign = "campaign"
+        static let link = "link"
+        /// `media`: one attachment `{"type": "image|gif|video|audio", "url"}`.
+        static let media = "media"
+        static let mediaKind = "type"
+        static let mediaURL = "url"
+        /// Action buttons: `[{"id", "title", "link"?}]`, at most `maxButtons` (iOS shows up to 4).
+        static let buttons = "buttons"
+        static let buttonId = "id"
+        static let buttonTitle = "title"
+        static let buttonLink = "link"
+        static let maxButtons = 4
+        /// Notification category registered by the Notification Service Extension for a push with
+        /// buttons: `comify_actions.<message id>`, so each message keeps its own buttons.
+        static let actionCategoryPrefix = "comify_actions"
+        /// Carousel (payload v1): `carousel: [{"image", "title"?, "link"?}]`, sent with
+        /// `aps.category = "comify_carousel"`. Up to `Defaults.carouselMaxItems` items are shown.
+        static let carousel = "carousel"
+        static let carouselImage = "image"
+        static let carouselTitle = "title"
+        static let carouselLink = "link"
+        /// Category of a carousel push; the content extension declares it in
+        /// `UNNotificationExtensionCategory`. Identifiers are case sensitive.
+        static let carouselCategory = "comify_carousel"
+        /// App Group defaults key where the content extension leaves the tapped carousel image.
+        static let carouselTapKey = "com.comify.carouselTap"
+        /// A tap record older than this is ignored (the app should open within seconds).
+        static let carouselTapMaxAge: TimeInterval = 600
+        /// Attachment identifiers set by the Notification Service Extension: prefix + item position.
+        static let attachmentPrefix = "comify-media-"
+        /// `push_opened` event properties (collector field names, not payload keys).
         static let actionId = "action_id"
+        static let openedCampaignId = "campaign_id"
+        static let openedMessageId = "message_id"
         /// `push` object of the push-registration identify.
         static let registration = "push"
         static let token = "token"

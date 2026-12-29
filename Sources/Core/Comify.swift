@@ -208,11 +208,15 @@ public final class ComifyPush {
     }
 
     /// Forward from `userNotificationCenter(_:didReceive:withCompletionHandler:)`.
-    /// Records `push_opened` and returns the deep link for your app to route, if any.
+    /// Records `push_opened` and returns the link for your app to route, if any: the
+    /// notification's link for a tap, the tapped carousel image's link (needs
+    /// `ComifyConfig.appGroup`), or the tapped button's own link (nil for a button without one, so
+    /// the app stays where it is).
     @discardableResult
     public func handleNotificationResponse(_ response: UNNotificationResponse) -> URL? {
         handler.handleResponse(actionIdentifier: response.actionIdentifier,
-                               userInfo: response.notification.request.content.userInfo)
+                               userInfo: response.notification.request.content.userInfo,
+                               notificationId: response.notification.request.identifier)
     }
 
     /// True if the notification was sent by Comify (use to route when other push SDKs exist).
