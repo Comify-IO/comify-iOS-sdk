@@ -5,26 +5,40 @@ import UserNotificationsUI
 
 /// Carousel UI for the Notification Content Extension. Shows every image the
 /// Notification Service Extension attached, as swipeable pages that also advance on their own.
+/// Each page shows its item's `title`. Tapping an image opens the app; with an App Group
+/// (`appGroup` here and `ComifyConfig.appGroup` in the app), `Comify.push.handleNotificationResponse`
+/// returns that image's own `link`, otherwise the push's `link`.
 ///
 /// ```swift
 /// import ComifySDK
 /// class NotificationViewController: ComifyNotificationContentViewController {}
 /// ```
 /// The extension's Info.plist `NSExtensionAttributes` need:
-/// `UNNotificationExtensionCategory` = `COMIFY_CAROUSEL`,
+/// `UNNotificationExtensionCategory` = `comify_carousel`,
 /// `UNNotificationExtensionUserInteractionEnabled` = `YES` (swipe and tap),
 /// `UNNotificationExtensionInitialContentSizeRatio` = `0.66`, and
 /// `NSExtensionPrincipalClass` = `$(PRODUCT_MODULE_NAME).NotificationViewController` (no storyboard).
+/// For per-image links, also override `appGroup`:
+///
+/// ```swift
+/// override var appGroup: String? { "group.com.example.app" }
+/// ```
 open class ComifyNotificationContentViewController: UIViewController, UNNotificationContentExtension {
     /// Seconds between automatic page changes; 0 turns auto-advance off.
     open var autoAdvanceInterval: TimeInterval { 3 }
     /// Height as a fraction of the width.
     open var aspectRatio: CGFloat { 0.66 }
+    /// App Group shared with the app (the same value as `ComifyConfig.appGroup`). nil: every image
+    /// opens the push's `link`.
+    open var appGroup: String? { nil }
 
     private let scrollView = UIScrollView()
     private let pageControl = UIPageControl()
     private let spinner = UIActivityIndicatorView(style: .medium)
     private var imageViews: [UIImageView] = []
+    /// Per page: the item's position in the payload's carousel and its title and link.
+    private var pages: [(position: Int, item: PushPayload.CarouselItem?)] = []
+    private var notificationId: String?
     private var timer: Timer?
     private var isVisible = false
     private var userTookOver = false
@@ -76,23 +90,44 @@ open class ComifyNotificationContentViewController: UIViewController, UNNotifica
     }
 
     open func didReceive(_ notification: UNNotification) {
-        let attachments = notification.request.content.attachments
+        let content = notification.request.content
+        notificationId = notification.request.identifier
+        let attachments = content.attachments
+        let payload = content.userInfo[Constants.Push.payloadKey] as? [String: Any]
+        let items = payload.map(PushPayload.carouselItems) ?? []
         spinner.startAnimating()
         // Decoding several full-size images (and GIF frames) is slow: keep it off the main thread.
         loadQueue.async { [weak self] in
             var budget = Self.decodeBudgetBytes
-            let images = attachments.compactMap { Self.loadImage($0, budget: &budget) }
-            DispatchQueue.main.async { self?.show(images) }
+            var loaded: [(image: UIImage, position: Int, item: PushPayload.CarouselItem?)] = []
+            for (order, attachment) in attachments.enumerated() {
+                guard let image = Self.loadImage(attachment, budget: &budget) else { continue }
+                // The attachment id carries the item's position, so a failed download never
+                // shifts titles or links onto the wrong image.
+                let position = Self.position(of: attachment) ?? order
+                loaded.append((image, position, items.indices.contains(position) ? items[position] : nil))
+            }
+            DispatchQueue.main.async { self?.show(loaded) }
         }
     }
 
-    private func show(_ images: [UIImage]) {
+    private static func position(of attachment: UNNotificationAttachment) -> Int? {
+        let id = attachment.identifier
+        guard id.hasPrefix(Constants.Push.attachmentPrefix) else { return nil }
+        return Int(id.dropFirst(Constants.Push.attachmentPrefix.count))
+    }
+
+    private func show(_ loaded: [(image: UIImage, position: Int, item: PushPayload.CarouselItem?)]) {
         spinner.stopAnimating()
         imageViews.forEach { $0.removeFromSuperview() }
-        imageViews = images.map { image in
-            let imageView = UIImageView(image: image)
+        pages = loaded.map { ($0.position, $0.item) }
+        imageViews = loaded.map { entry in
+            let imageView = UIImageView(image: entry.image)
             imageView.contentMode = .scaleAspectFill
             imageView.clipsToBounds = true
+            if let title = entry.item?.title {
+                imageView.addSubview(Self.caption(title))
+            }
             scrollView.addSubview(imageView)
             return imageView
         }
@@ -117,6 +152,10 @@ open class ComifyNotificationContentViewController: UIViewController, UNNotifica
         let page = laidOutWidth > 0 ? Int((scrollView.contentOffset.x / laidOutWidth).rounded()) : 0
         for (index, imageView) in imageViews.enumerated() {
             imageView.frame = CGRect(x: CGFloat(index) * width, y: 0, width: width, height: view.bounds.height)
+            for caption in imageView.subviews {
+                let height: CGFloat = 32
+                caption.frame = CGRect(x: 0, y: imageView.bounds.height - height - 20, width: width, height: height)
+            }
         }
         scrollView.contentSize = CGSize(width: width * CGFloat(imageViews.count), height: view.bounds.height)
         if width != laidOutWidth {
@@ -158,7 +197,29 @@ open class ComifyNotificationContentViewController: UIViewController, UNNotifica
         scrollView.setContentOffset(CGPoint(x: CGFloat(next) * width, y: 0), animated: true)
     }
 
+    /// A title strip along the bottom of a page, above the page dots.
+    private static func caption(_ text: String) -> UIView {
+        let label = UILabel()
+        label.text = text
+        label.textColor = .white
+        label.font = .preferredFont(forTextStyle: .headline)
+        label.adjustsFontForContentSizeCategory = true
+        label.numberOfLines = 1
+        label.backgroundColor = UIColor.black.withAlphaComponent(0.45)
+        label.textAlignment = .center
+        label.autoresizingMask = [.flexibleWidth, .flexibleTopMargin]
+        return label
+    }
+
+    /// Opens the app like a tap on the notification. The image on screen is left in the App Group
+    /// first, so the app can return that image's link.
     @objc private func openApp() {
+        if let appGroup, let notificationId, pages.indices.contains(currentPage),
+           pages[currentPage].item?.link != nil {
+            if !CarouselTap.save(position: pages[currentPage].position, notificationId: notificationId, appGroup: appGroup) {
+                Logger.warn(.nse, "App Group \(appGroup) unavailable: the push's link opens instead")
+            }
+        }
         extensionContext?.performNotificationDefaultAction()
     }
 

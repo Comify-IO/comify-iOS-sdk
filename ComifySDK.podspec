@@ -45,7 +45,7 @@ Pod::Spec.new do |s|
     ss.pod_target_xcconfig = { 'APPLICATION_EXTENSION_API_ONLY' => 'YES' }
   end
 
-  # Notification Content Extension: swipeable carousel of the images attached by NotificationService (category COMIFY_CAROUSEL).
+  # Notification Content Extension: swipeable carousel of the images attached by NotificationService (category comify_carousel).
   s.subspec 'NotificationContent' do |ss|
     ss.dependency 'ComifySDK/Shared'
     ss.source_files = 'Sources/NotificationContent/**/*.swift'

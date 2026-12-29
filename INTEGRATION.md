@@ -60,7 +60,7 @@ Which pod goes where (generated):
 |---|---|---|
 | `ComifySDK` (default) | your app target | Your app target: events, login state, offline queue and delivery, push token, taps and deep links. |
 | `ComifySDK/NotificationService` | a Notification Service Extension target | Notification Service Extension: downloads and attaches images, GIFs, video and audio to notifications. |
-| `ComifySDK/NotificationContent` | a Notification Content Extension target | Notification Content Extension: swipeable carousel of the images attached by NotificationService (category COMIFY_CAROUSEL). |
+| `ComifySDK/NotificationContent` | a Notification Content Extension target | Notification Content Extension: swipeable carousel of the images attached by NotificationService (category comify_carousel). |
 <!-- /AUTO:subspecs -->
 
 ## Step 2 – Initialize
@@ -94,6 +94,7 @@ Configuration options (generated):
 | `maxQueueSize` | `Int` | `10_000` | Max events kept on disk; oldest are dropped beyond this. Clamped to 100...50,000. |
 | `optOutByDefault` | `Bool` | `false` | Start opted out until the app calls `Comify.setOptOut(false)` (consent flows). |
 | `trackLifecycleEvents` | `Bool` | `false` | Records app_installed / app_launched / app_foreground / app_background. Off by default. |
+| `appGroup` | `String?` | `nil` | Optional App Group shared by the app and its Notification Content Extension (the same value as the extension's `appGroup`). With it, tapping a carousel image opens that image's own `link`; without it, every image opens the push's `link`. |
 <!-- /AUTO:config -->
 
 Log levels, quietest first (generated): <!-- AUTO:loglevels -->`.off`, `.error`, `.warn`, `.info`, `.debug`, `.verbose`<!-- /AUTO:loglevels -->
@@ -260,7 +261,7 @@ Push API (generated):
 | Call | What it does |
 |---|---|
 | `Comify.push.setDeviceToken(_ token: Data)` | Forward from `application(_:didRegisterForRemoteNotificationsWithDeviceToken:)`. |
-| `Comify.push.handleNotificationResponse(_ response: UNNotificationResponse) -> URL?` | Forward from `userNotificationCenter(_:didReceive:withCompletionHandler:)`. Records `push_opened` and returns the deep link for your app to route, if any. |
+| `Comify.push.handleNotificationResponse(_ response: UNNotificationResponse) -> URL?` | Forward from `userNotificationCenter(_:didReceive:withCompletionHandler:)`. Records `push_opened` and returns the link for your app to route, if any: the notification's link for a tap, the tapped carousel image's link (needs `ComifyConfig.appGroup`), or the tapped button's own link (nil for a button without one, so the app stays where it is). |
 | `Comify.push.isComifyNotification(_ userInfo: [AnyHashable: Any]) -> Bool` | True if the notification was sent by Comify (use to route when other push SDKs exist). |
 | `Comify.push.willPresent(_ notification: UNNotification) -> UNNotificationPresentationOptions` | Forward from `userNotificationCenter(_:willPresent:withCompletionHandler:)` so Comify notifications are shown while the app is in the foreground (iOS hides them otherwise). Returns `[]` for notifications that are not from Comify, so your handling of those is unchanged. |
 <!-- /AUTO:pushapi -->
@@ -302,13 +303,32 @@ final class NotificationViewController: ComifyNotificationContentViewController 
    - `NSExtensionPrincipalClass` = `$(PRODUCT_MODULE_NAME).NotificationViewController`
      (remove `NSExtensionMainStoryboard`)
    - in `NSExtensionAttributes`: `UNNotificationExtensionCategory` =
-     <!-- AUTO:carousel_category -->`COMIFY_CAROUSEL`<!-- /AUTO:carousel_category -->,
+     <!-- AUTO:carousel_category -->`comify_carousel`<!-- /AUTO:carousel_category -->,
      `UNNotificationExtensionUserInteractionEnabled` = `YES`,
      `UNNotificationExtensionInitialContentSizeRatio` = `0.66`
 
 The SDK registers that notification category for you. If your app calls
 `setNotificationCategories` itself, include the same category, or carousels show only their
 first image.
+
+Each page shows its item's `title`. Tapping an image opens your app, and
+`Comify.push.handleNotificationResponse` returns the push's `link`.
+
+**Optional: a different link per image.** To open the tapped image's own `link`, share an App
+Group between the app and the Content Extension:
+
+1. Add the **App Groups** capability to both the app target and the Content Extension target, with
+   the same group, e.g. `group.com.example.app`.
+2. In the app: `config.appGroup = "group.com.example.app"` before `Comify.initialize(with:)`.
+3. In the extension:
+
+```swift
+final class NotificationViewController: ComifyNotificationContentViewController {
+    override var appGroup: String? { "group.com.example.app" }
+}
+```
+
+Without the App Group, every image opens the push's `link`.
 
 ## Step 7 – Verify the integration
 
@@ -347,7 +367,7 @@ The SDK ships its own privacy manifest. Tracking: **no** (no IDFA).
 | Name | yes | no | AppFunctionality, Analytics |
 | OtherDiagnosticData | yes | no | Analytics |
 
-Required-reason APIs declared: UserDefaults (CA92.1), SystemBootTime (35F9.1).
+Required-reason APIs declared: UserDefaults (CA92.1, 1C8F.1), SystemBootTime (35F9.1).
 <!-- /AUTO:privacy -->
 
 When you fill in your App Store privacy questions, include the data types above (plus the device

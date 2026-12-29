@@ -18,6 +18,10 @@ public final class ComifyConfig {
     public var optOutByDefault = false
     /// Records app_installed / app_launched / app_foreground / app_background. Off by default.
     public var trackLifecycleEvents = false
+    /// Optional App Group shared by the app and its Notification Content Extension (the same value
+    /// as the extension's `appGroup`). With it, tapping a carousel image opens that image's own
+    /// `link`; without it, every image opens the push's `link`.
+    public var appGroup: String?
 
     public var sdkVersion: String { Constants.sdkVersion }
 
@@ -37,6 +41,7 @@ public final class ComifyConfig {
             maxQueueSize: maxQueueSize.clamped(to: Constants.Defaults.maxQueueSizeRange),
             optOutByDefault: optOutByDefault,
             trackLifecycleEvents: trackLifecycleEvents,
+            appGroup: appGroup.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 },
             baseURL: Constants.baseURL
         )
         if resolved.batchSize != batchSize || resolved.flushInterval != flushInterval || resolved.maxQueueSize != maxQueueSize {
@@ -55,5 +60,6 @@ struct ResolvedConfig {
     let maxQueueSize: Int
     let optOutByDefault: Bool
     let trackLifecycleEvents: Bool
+    let appGroup: String?
     let baseURL: URL
 }

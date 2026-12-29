@@ -346,7 +346,7 @@ final class PushTests: ComifyTestCase {
     }
 
     func testRecognisesComifyPayloads() {
-        XCTAssertNotNil(PushHandler.comifyPayload(["comify": ["campaign_id": "c"]]))
+        XCTAssertNotNil(PushHandler.comifyPayload(["comify": ["v": 1, "campaign": "c"]]))
         XCTAssertNil(PushHandler.comifyPayload(["aps": ["alert": "x"]]))
     }
 
@@ -354,7 +354,7 @@ final class PushTests: ComifyTestCase {
         let core = start()
         let link = core.push.handleResponse(
             actionIdentifier: UNNotificationDefaultActionIdentifier,
-            userInfo: ["comify": ["campaign_id": "cmp_1", "message_id": "msg_1", "deep_link": "myapp://product/A1"]]
+            userInfo: ["comify": ["v": 1, "campaign": "cmp_1", "id": "msg_1", "link": "myapp://product/A1"]]
         )
         XCTAssertEqual(link, URL(string: "myapp://product/A1"))
         core.flush()
@@ -371,6 +371,133 @@ final class PushTests: ComifyTestCase {
         XCTAssertNil(core.push.handleResponse(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: ["aps": [:]]))
         drain(core)
         XCTAssertEqual(rowCount(core), 0)
+    }
+
+    /// The backend's payload v1: `id`, `campaign`, `link`, a `media` object and `buttons`.
+    private let v1Payload: [String: Any] = [
+        "v": 1, "id": "01a2bc8c-998d-7ca4-bef8-9f2ce6238404", "campaign": "diwali-sale",
+        "link": "comify://sale",
+        "media": ["type": "image", "url": "https://cdn.example.com/sale.jpg"],
+        "buttons": [["id": "shop", "title": "Shop now", "link": "comify://sale"],
+                    ["id": "later", "title": "Remind me later"]],
+    ]
+
+    func testPayloadV1KeysAreRead() {
+        XCTAssertEqual(PushPayload.messageId(v1Payload), "01a2bc8c-998d-7ca4-bef8-9f2ce6238404")
+        XCTAssertEqual(PushPayload.campaignId(v1Payload), "diwali-sale")
+        XCTAssertEqual(PushPayload.deepLink(v1Payload), URL(string: "comify://sale"))
+        XCTAssertEqual(RichMedia.items(in: v1Payload),
+                       [RichMedia.Item(url: URL(string: "https://cdn.example.com/sale.jpg")!, type: "image")])
+        XCTAssertEqual(PushPayload.buttons(v1Payload), [
+            PushPayload.Button(id: "shop", title: "Shop now", link: URL(string: "comify://sale")),
+            PushPayload.Button(id: "later", title: "Remind me later", link: nil),
+        ])
+        XCTAssertEqual(PushPayload.actionCategoryIdentifier(v1Payload), "comify_actions.01a2bc8c-998d-7ca4-bef8-9f2ce6238404")
+
+        // Old keys are no longer read, and a payload without buttons has no action category.
+        let old: [String: Any] = ["campaign_id": "cmp_1", "message_id": "msg_1", "deep_link": "myapp://a",
+                                  "media_url": "https://cdn.x/a.jpg", "media": ["https://cdn.x/b.jpg"]]
+        XCTAssertNil(PushPayload.messageId(old))
+        XCTAssertNil(PushPayload.campaignId(old))
+        XCTAssertNil(PushPayload.deepLink(old))
+        XCTAssertTrue(RichMedia.items(in: old).isEmpty)
+        XCTAssertTrue(PushPayload.buttons(old).isEmpty)
+        XCTAssertNil(PushPayload.actionCategoryIdentifier(old))
+
+        // Malformed buttons are skipped; at most four are kept.
+        var many = v1Payload
+        many["buttons"] = (1...6).map { ["id": "b\($0)", "title": "B\($0)"] } + [["title": "no id"]]
+        XCTAssertEqual(PushPayload.buttons(many).count, 4)
+    }
+
+    func testMediaKindMapsToExtension() {
+        let plain = URL(string: "https://cdn.x/sale")!
+        XCTAssertEqual(RichMedia.fileExtension(mediaType: "image", url: plain), "jpg")
+        XCTAssertEqual(RichMedia.fileExtension(mediaType: "image", url: URL(string: "https://cdn.x/a.png")!), "png")
+        XCTAssertEqual(RichMedia.fileExtension(mediaType: "image", url: URL(string: "https://cdn.x/a.webp")!), "jpg", "unsupported kind falls back")
+        XCTAssertEqual(RichMedia.fileExtension(mediaType: "gif", url: plain), "gif")
+        XCTAssertEqual(RichMedia.fileExtension(mediaType: "video", url: plain), "mp4")
+        XCTAssertEqual(RichMedia.fileExtension(mediaType: "audio", url: URL(string: "https://cdn.x/a.wav")!), "wav")
+        // A server MIME type beats a bare kind, but not an explicit MIME type from the payload.
+        XCTAssertEqual(RichMedia.resolvedType(payload: "image", response: "image/png"), "image/png")
+        XCTAssertEqual(RichMedia.resolvedType(payload: "image/jpeg", response: "image/png"), "image/jpeg")
+        XCTAssertEqual(RichMedia.resolvedType(payload: "image", response: nil), "image")
+    }
+
+    func testButtonTapReturnsTheButtonLinkAndReportsItsId() throws {
+        let core = start()
+        let userInfo: [AnyHashable: Any] = ["comify": v1Payload]
+        XCTAssertEqual(core.push.handleResponse(actionIdentifier: "shop", userInfo: userInfo), URL(string: "comify://sale"))
+        XCTAssertNil(core.push.handleResponse(actionIdentifier: "later", userInfo: userInfo), "button without a link opens nothing")
+        XCTAssertEqual(core.push.handleResponse(actionIdentifier: UNNotificationDefaultActionIdentifier, userInfo: userInfo),
+                       URL(string: "comify://sale"))
+        XCTAssertNil(core.push.handleResponse(actionIdentifier: UNNotificationDismissActionIdentifier, userInfo: userInfo))
+        core.flush()
+        waitUntil("push_opened sent") { MockURLProtocol.sentEvents.count == 4 }
+        let actions = MockURLProtocol.sentEvents.compactMap { ($0["properties"] as? [String: Any])?["action_id"] as? String }
+        XCTAssertEqual(actions, ["shop", "later", "default", "dismiss"])
+        let first = try XCTUnwrap(MockURLProtocol.sentEvents.first?["properties"] as? [String: Any])
+        XCTAssertEqual(first["campaign_id"] as? String, "diwali-sale")
+        XCTAssertEqual(first["message_id"] as? String, "01a2bc8c-998d-7ca4-bef8-9f2ce6238404")
+    }
+
+    private let carouselPayload: [String: Any] = [
+        "v": 1, "id": "01a2bca1-a7c7-7ad8-b5d7-b228ef122011", "campaign": "new-arrivals",
+        "carousel": [
+            ["image": "https://cdn.example.com/1.jpg", "link": "comify://p/1", "title": "Aviators"],
+            ["image": "http://cdn.example.com/insecure.jpg", "link": "comify://p/x", "title": "Skipped"],
+            ["image": "https://cdn.example.com/2.jpg", "title": "Wayfarers"],
+            ["image": "https://cdn.example.com/3.jpg", "link": "comify://p/3"],
+        ],
+    ]
+
+    func testCarouselPayloadIsRead() {
+        let items = PushPayload.carouselItems(carouselPayload)
+        XCTAssertEqual(items.map(\.title), ["Aviators", "Wayfarers", nil], "non-https image skipped")
+        XCTAssertEqual(items.map(\.link), [URL(string: "comify://p/1"), nil, URL(string: "comify://p/3")])
+        XCTAssertEqual(RichMedia.items(in: carouselPayload).map(\.url.absoluteString),
+                       ["https://cdn.example.com/1.jpg", "https://cdn.example.com/2.jpg", "https://cdn.example.com/3.jpg"])
+
+        var many = carouselPayload
+        many["carousel"] = (1...14).map { ["image": "https://cdn.example.com/\($0).jpg"] }
+        XCTAssertEqual(RichMedia.items(in: many).count, 10)
+    }
+
+    func testCarouselImageTapReturnsThatImagesLink() throws {
+        let group = "test.comify.carousel.\(UUID().uuidString)"
+        defer { UserDefaults().removePersistentDomain(forName: group) }
+        let core = start()
+        core.push.appGroup = group
+        let userInfo: [AnyHashable: Any] = ["comify": carouselPayload]
+        let tap = UNNotificationDefaultActionIdentifier
+
+        // Third item (position 2 after the http image is skipped) was on screen when tapped.
+        XCTAssertTrue(CarouselTap.save(position: 2, notificationId: "n1", appGroup: group))
+        XCTAssertEqual(core.push.handleResponse(actionIdentifier: tap, userInfo: userInfo, notificationId: "n1"),
+                       URL(string: "comify://p/3"))
+        // The record is used once: a second tap without an image tap gets the push's link (none here).
+        XCTAssertNil(core.push.handleResponse(actionIdentifier: tap, userInfo: userInfo, notificationId: "n1"))
+        // A record for another notification is ignored.
+        CarouselTap.save(position: 0, notificationId: "other", appGroup: group)
+        var withLink = carouselPayload
+        withLink["link"] = "comify://all"
+        XCTAssertEqual(core.push.handleResponse(actionIdentifier: tap, userInfo: ["comify": withLink], notificationId: "n2"),
+                       URL(string: "comify://all"))
+        // A stale record is ignored.
+        CarouselTap.save(position: 0, notificationId: "n3", appGroup: group, now: Date().addingTimeInterval(-3600))
+        XCTAssertEqual(core.push.handleResponse(actionIdentifier: tap, userInfo: ["comify": withLink], notificationId: "n3"),
+                       URL(string: "comify://all"))
+        // Without an App Group the push's link is used.
+        core.push.appGroup = nil
+        CarouselTap.save(position: 0, notificationId: "n4", appGroup: group)
+        XCTAssertEqual(core.push.handleResponse(actionIdentifier: tap, userInfo: ["comify": withLink], notificationId: "n4"),
+                       URL(string: "comify://all"))
+
+        core.flush()
+        waitUntil("push_opened sent") { MockURLProtocol.sentEvents.count == 5 }
+        let first = try XCTUnwrap(MockURLProtocol.sentEvents.first?["properties"] as? [String: Any])
+        XCTAssertEqual(first["action_id"] as? String, "default")
+        XCTAssertEqual(first["campaign_id"] as? String, "new-arrivals")
     }
 
     private var sentRegistrations: [[String: Any]] {
@@ -467,26 +594,22 @@ final class PushTests: ComifyTestCase {
         typealias Item = RichMedia.Item
         let a = URL(string: "https://cdn.x/a.jpg")!, b = URL(string: "https://cdn.x/b.png")!
 
-        // Single media_url / media_type.
-        XCTAssertEqual(RichMedia.items(in: ["media_url": a.absoluteString, "media_type": "image/jpeg"]),
-                       [Item(url: a, type: "image/jpeg")])
-        // Carousel: strings and objects mixed, order kept, invalid entries skipped; `media` wins.
+        // One `media` object.
+        XCTAssertEqual(RichMedia.items(in: ["media": ["type": "image", "url": a.absoluteString]]),
+                       [Item(url: a, type: "image")])
+        // `carousel` wins over `media`; items without an https image are skipped.
         let carousel: [String: Any] = [
-            "media_url": "https://cdn.x/ignored.jpg",
-            "media": [a.absoluteString, ["url": b.absoluteString, "type": "image/png"], 42, ["type": "no url"]],
+            "media": ["type": "image", "url": "https://cdn.x/ignored.jpg"],
+            "carousel": [["image": a.absoluteString], ["image": b.absoluteString, "title": "B"], ["title": "no image"]],
         ]
-        XCTAssertEqual(RichMedia.items(in: carousel), [Item(url: a, type: nil), Item(url: b, type: "image/png")])
-        // Capped.
-        let many = (0..<25).map { "https://cdn.x/\($0).jpg" }
-        XCTAssertEqual(RichMedia.items(in: ["media": many]).count, Constants.Defaults.carouselMaxItems)
-        // Empty list falls back to media_url; nothing at all → no items.
-        XCTAssertEqual(RichMedia.items(in: ["media": [], "media_url": a.absoluteString]).count, 1)
-        XCTAssertTrue(RichMedia.items(in: ["campaign_id": "c"]).isEmpty)
+        XCTAssertEqual(RichMedia.items(in: carousel), [Item(url: a, type: "image"), Item(url: b, type: "image")])
+        // Nothing at all → no items.
+        XCTAssertTrue(RichMedia.items(in: ["campaign": "c"]).isEmpty)
         // Only https: never a local file, inline data or plain http.
         for unsafe in ["file:///private/var/mobile/secret.jpg", "http://cdn.x/a.jpg", "data:image/png;base64,AAAA", "https:///nohost.jpg"] {
-            XCTAssertTrue(RichMedia.items(in: ["media_url": unsafe]).isEmpty, unsafe)
+            XCTAssertTrue(RichMedia.items(in: ["media": ["type": "image", "url": unsafe]]).isEmpty, unsafe)
+            XCTAssertTrue(RichMedia.items(in: ["carousel": [["image": unsafe]]]).isEmpty, unsafe)
         }
-        XCTAssertEqual(RichMedia.items(in: ["media": ["file:///etc/hosts", a.absoluteString]]), [Item(url: a, type: nil)])
         XCTAssertEqual(RichMedia.maxBytes(forExtension: "mp3"), 5 * 1_048_576)
         XCTAssertEqual(RichMedia.maxBytes(forExtension: "mp4"), 50 * 1_048_576)
         XCTAssertEqual(RichMedia.maxBytes(forExtension: "gif"), 10 * 1_048_576)
