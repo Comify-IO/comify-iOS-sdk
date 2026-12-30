@@ -13,6 +13,7 @@
 		100B7B8662E7609BD0C79ADE /* ComifySDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; };
 		141EDFB94B54F730F35C628B /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7DF5231D58E89991C2E240DC /* UserNotificationsUI.framework */; };
 		1427A3C7A86A6578212BBB7B /* IdentityStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF15B88284B4E9208128E19F /* IdentityStore.swift */; };
+		2A533F06D69B79387A001B4C /* LocationSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = E670119A29BF8A689130FACD /* LocationSource.swift */; };
 		2CA528DA56827ACF8B144FD3 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = A263A94553A9312C521FD144 /* Config.swift */; };
 		3B733F2EEA865129C45720CA /* Comify.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5ED485A345E1F4404744F02 /* Comify.swift */; };
 		586348E45B440482DFB3DC16 /* ExampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4178462D3F0D08A7ADF1C11 /* ExampleApp.swift */; };
@@ -21,11 +22,16 @@
 		70F526FE6FFC484B08118507 /* DeliveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9E6F869E4B4C21A8F46FEA3 /* DeliveryTests.swift */; };
 		79B742047EFD7E181FFC7387 /* Logger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99A0F0A81A6B3F3E1A62C259 /* Logger.swift */; };
 		7DE6D42DCE295B7B3FA0591F /* Network.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58C569737887ADB58DC0FD34 /* Network.swift */; };
+		8408A182CC8CF021170BB8E4 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 367C89030303E0CF6894993C /* CoreLocation.framework */; };
 		94FE1D4D0D30EC57F7161628 /* ConnectivityMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5320E54D6382B85ABE91B7F7 /* ConnectivityMonitor.swift */; };
 		9A9C235E9A72117AA6562E8F /* ComifySDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; };
+		A14CAD7BE3181622997ECC53 /* Plugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5095CDC956B603A33DB463D4 /* Plugin.swift */; };
+		A240D56E5473C1CCF0BD2B32 /* GeofenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 207EAC27A75D53F0C9DAE69B /* GeofenceTests.swift */; };
+		A5BB451282114FB84E6D4CD2 /* GeofencePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF778086EFAC7A5D63F012CD /* GeofencePlugin.swift */; };
 		AF9C1DC57DD2C8E4CEDB4897 /* DeviceContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = B029C457F026ECD06FC1F50D /* DeviceContext.swift */; };
 		B402EC120D3B87CE417003C7 /* ComifySDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		B7CD8FC5FD5B9F9E80EEC254 /* RichMedia.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07BDDED85469030DDC7BE151 /* RichMedia.swift */; };
+		B8ADE49D9CD74B44B4292CC0 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 367C89030303E0CF6894993C /* CoreLocation.framework */; };
 		BB6AEEEE9F1296643C4D3B64 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = DAAEA976D67D9C17FFBF3797 /* PrivacyInfo.xcprivacy */; };
 		BFED19ACF99F16F5B380ED63 /* ComifySDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		C298103C2D8B4A58E221F9C8 /* ComifySDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 64197AC4AAAE246AF3BC0A15 /* ComifySDK.framework */; };
@@ -34,11 +40,14 @@
 		D04C00EB82D0F3B40A714744 /* ComifyExampleNSE.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 072A10828C63CF38C53EFCA3 /* ComifyExampleNSE.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		DCC9D632B64F4BC3D3EDDBC6 /* UnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B978105438E967C493AF0F /* UnitTests.swift */; };
 		DDA26623E3BC8E910B768169 /* PushHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71F25D622A2302FF6DDD9867 /* PushHandler.swift */; };
+		DF0071CA0604B844D113DE85 /* RegionEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCB3D648F545CAAA78008A07 /* RegionEngine.swift */; };
 		E05B69CAE055EFD3B3AA2B32 /* EventDatabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845FDB59918574AB39ADACB0 /* EventDatabase.swift */; };
+		E83ABC218226D27EFCFF506A /* GeofenceModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F3593CA5BCE245303A63392 /* GeofenceModels.swift */; };
 		EBDA27C74DE81FC4F0D714FC /* ComifyNotificationContentViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6443022667C06F0C06F821CD /* ComifyNotificationContentViewController.swift */; };
 		F3E625AB60E393B2AECC39DF /* LifecycleObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2AB6F9DEFB7C74FB5160F4C /* LifecycleObserver.swift */; };
 		FB3CD71382F8616B8460B7C8 /* ComifyCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7532CA5904D9D77DF1054CB9 /* ComifyCore.swift */; };
 		FE7CC37FA7A4D24DEB781C53 /* SafeJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1F3CAFBEA453D6DE516BE9 /* SafeJSON.swift */; };
+		FE97BFAF86C52843C41A1AD4 /* GeofenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08CCCF0BE9DD1243F219C430 /* GeofenceManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -118,8 +127,13 @@
 /* Begin PBXFileReference section */
 		072A10828C63CF38C53EFCA3 /* ComifyExampleNSE.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ComifyExampleNSE.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		07BDDED85469030DDC7BE151 /* RichMedia.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RichMedia.swift; sourceTree = "<group>"; };
+		08CCCF0BE9DD1243F219C430 /* GeofenceManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeofenceManager.swift; sourceTree = "<group>"; };
 		11F734BF41B98F5E738B1714 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		207EAC27A75D53F0C9DAE69B /* GeofenceTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeofenceTests.swift; sourceTree = "<group>"; };
 		235889943F42F948405808D5 /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
+		2F3593CA5BCE245303A63392 /* GeofenceModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeofenceModels.swift; sourceTree = "<group>"; };
+		367C89030303E0CF6894993C /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/CoreLocation.framework; sourceTree = DEVELOPER_DIR; };
+		5095CDC956B603A33DB463D4 /* Plugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Plugin.swift; sourceTree = "<group>"; };
 		5320E54D6382B85ABE91B7F7 /* ConnectivityMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectivityMonitor.swift; sourceTree = "<group>"; };
 		58C569737887ADB58DC0FD34 /* Network.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Network.swift; sourceTree = "<group>"; };
 		5EB3D801B705E79B71C3C4AA /* ComifyExample.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComifyExample.entitlements; sourceTree = "<group>"; };
@@ -131,6 +145,7 @@
 		793F1B3AE100335E6366C415 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7DF5231D58E89991C2E240DC /* UserNotificationsUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotificationsUI.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/UserNotificationsUI.framework; sourceTree = DEVELOPER_DIR; };
 		845FDB59918574AB39ADACB0 /* EventDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDatabase.swift; sourceTree = "<group>"; };
+		8CF25FBC362DC92BE9D350AC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		98D4098F43F6560F65382054 /* ComifySDKTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ComifySDKTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		99A0F0A81A6B3F3E1A62C259 /* Logger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Logger.swift; sourceTree = "<group>"; };
 		A263A94553A9312C521FD144 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
@@ -142,11 +157,14 @@
 		B90BB47129638435B27D0591 /* ComifyExampleNSE.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComifyExampleNSE.entitlements; sourceTree = "<group>"; };
 		C60D5418E7F6CF1E0802AC72 /* BatchDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatchDispatcher.swift; sourceTree = "<group>"; };
 		CC8BD74F42FE3CD4978424EA /* ComifyNotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComifyNotificationService.swift; sourceTree = "<group>"; };
+		CCB3D648F545CAAA78008A07 /* RegionEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RegionEngine.swift; sourceTree = "<group>"; };
 		DA2FDFAD6ABDBFD9B551DE0E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		DAAEA976D67D9C17FFBF3797 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		DF466C5EFD6A257070194169 /* Primitives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Primitives.swift; sourceTree = "<group>"; };
 		E4178462D3F0D08A7ADF1C11 /* ExampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExampleApp.swift; sourceTree = "<group>"; };
+		E670119A29BF8A689130FACD /* LocationSource.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LocationSource.swift; sourceTree = "<group>"; };
 		EB1F3CAFBEA453D6DE516BE9 /* SafeJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeJSON.swift; sourceTree = "<group>"; };
+		EF778086EFAC7A5D63F012CD /* GeofencePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GeofencePlugin.swift; sourceTree = "<group>"; };
 		F5E7DE5C7CB746C15A13EDB2 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		F9E6F869E4B4C21A8F46FEA3 /* DeliveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeliveryTests.swift; sourceTree = "<group>"; };
 		FF15B88284B4E9208128E19F /* IdentityStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentityStore.swift; sourceTree = "<group>"; };
@@ -166,6 +184,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				141EDFB94B54F730F35C628B /* UserNotificationsUI.framework in Frameworks */,
+				B8ADE49D9CD74B44B4292CC0 /* CoreLocation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -174,6 +193,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C298103C2D8B4A58E221F9C8 /* ComifySDK.framework in Frameworks */,
+				8408A182CC8CF021170BB8E4 /* CoreLocation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -207,6 +227,15 @@
 			);
 			sourceTree = "<group>";
 		};
+		4347876014570CB983416266 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				8CF25FBC362DC92BE9D350AC /* PrivacyInfo.xcprivacy */,
+			);
+			name = Resources;
+			path = Resources;
+			sourceTree = "<group>";
+		};
 		483348C01DDD3A0D39286703 /* ComifyExampleNSE */ = {
 			isa = PBXGroup;
 			children = (
@@ -229,6 +258,7 @@
 				845FDB59918574AB39ADACB0 /* EventDatabase.swift */,
 				FF15B88284B4E9208128E19F /* IdentityStore.swift */,
 				B2AB6F9DEFB7C74FB5160F4C /* LifecycleObserver.swift */,
+				5095CDC956B603A33DB463D4 /* Plugin.swift */,
 				71F25D622A2302FF6DDD9867 /* PushHandler.swift */,
 			);
 			path = Core;
@@ -250,6 +280,7 @@
 				F9E6F869E4B4C21A8F46FEA3 /* DeliveryTests.swift */,
 				11F734BF41B98F5E738B1714 /* TestSupport.swift */,
 				B1B978105438E967C493AF0F /* UnitTests.swift */,
+				207EAC27A75D53F0C9DAE69B /* GeofenceTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -267,6 +298,7 @@
 			isa = PBXGroup;
 			children = (
 				7DF5231D58E89991C2E240DC /* UserNotificationsUI.framework */,
+				367C89030303E0CF6894993C /* CoreLocation.framework */,
 			);
 			name = iOS;
 			sourceTree = "<group>";
@@ -312,8 +344,23 @@
 				0EB05CB21B7FFA6DFF9EA2AD /* NotificationService */,
 				8F8C7B172773997EC917ADC5 /* Shared */,
 				804970A3D03EF64F9ADB4AD2 /* NotificationContent */,
+				CD60C26646FF4EB0A00BA5D3 /* Geofence */,
 			);
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		CD60C26646FF4EB0A00BA5D3 /* Geofence */ = {
+			isa = PBXGroup;
+			children = (
+				4347876014570CB983416266 /* Resources */,
+				08CCCF0BE9DD1243F219C430 /* GeofenceManager.swift */,
+				2F3593CA5BCE245303A63392 /* GeofenceModels.swift */,
+				EF778086EFAC7A5D63F012CD /* GeofencePlugin.swift */,
+				E670119A29BF8A689130FACD /* LocationSource.swift */,
+				CCB3D648F545CAAA78008A07 /* RegionEngine.swift */,
+			);
+			name = Geofence;
+			path = Geofence;
 			sourceTree = "<group>";
 		};
 		F5263078E4AAF8DE9A5C0D19 /* comify */ = {
@@ -521,6 +568,7 @@
 				70F526FE6FFC484B08118507 /* DeliveryTests.swift in Sources */,
 				6A4D0BE71E73F2BC3F16D3CC /* TestSupport.swift in Sources */,
 				DCC9D632B64F4BC3D3EDDBC6 /* UnitTests.swift in Sources */,
+				A240D56E5473C1CCF0BD2B32 /* GeofenceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -555,6 +603,12 @@
 				FE7CC37FA7A4D24DEB781C53 /* SafeJSON.swift in Sources */,
 				EBDA27C74DE81FC4F0D714FC /* ComifyNotificationContentViewController.swift in Sources */,
 				B7CD8FC5FD5B9F9E80EEC254 /* RichMedia.swift in Sources */,
+				FE97BFAF86C52843C41A1AD4 /* GeofenceManager.swift in Sources */,
+				E83ABC218226D27EFCFF506A /* GeofenceModels.swift in Sources */,
+				A5BB451282114FB84E6D4CD2 /* GeofencePlugin.swift in Sources */,
+				2A533F06D69B79387A001B4C /* LocationSource.swift in Sources */,
+				DF0071CA0604B844D113DE85 /* RegionEngine.swift in Sources */,
+				A14CAD7BE3181622997ECC53 /* Plugin.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

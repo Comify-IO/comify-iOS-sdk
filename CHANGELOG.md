@@ -3,6 +3,15 @@
 Every release is a git tag equal to the version below. Clients update by changing `:tag` in
 their Podfile and running `pod update ComifySDK`.
 
+## Unreleased
+
+- Geofencing (new optional pod `ComifySDK/Geofence`): fetches the zones near the user once per
+  app launch, watches the nearest 18 with Apple's region monitoring (works on a locked phone), and sends
+  `geofence_entered` / `geofence_exited` (`zone_id`, `zone_name`, `dwell_seconds` on exit).
+  Turned on with `ComifyConfig.geofencingEnabled`; the app asks for location permission.
+  Status and zones: `Comify.geofence.status`, `Comify.geofence.zones`.
+- Geofence crossings are sent at once through `POST /v1/track`, falling back to the batch queue.
+
 ## 1.0.0
 
 First release.

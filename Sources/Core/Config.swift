@@ -6,7 +6,9 @@ public final class ComifyConfig {
     /// Write key of this app's source (from the Comify dashboard). It decides the workspace and
     /// the source; not a secret, it ships in the app binary.
     public let writeKey: String
-    /// How much the SDK prints to the console. `.error` for release; `.debug` or `.verbose` while integrating.
+    /// How much the SDK prints to the console. `.error` for release; `.debug` or `.verbose` while
+    /// integrating. `.verbose` prints every request and response in full, personal data included:
+    /// never ship it.
     public var logLevel: ComifyLogLevel = .error
     /// Events per request. Clamped to 1...500 (the collector's limit).
     public var batchSize: Int = Constants.Defaults.batchSize
@@ -22,6 +24,9 @@ public final class ComifyConfig {
     /// as the extension's `appGroup`). With it, tapping a carousel image opens that image's own
     /// `link`; without it, every image opens the push's `link`.
     public var appGroup: String?
+    /// Enter/exit events for the Comify zones near the user. Needs the `ComifySDK/Geofence` pod and
+    /// location permission, which your app asks for: the SDK never shows a prompt. Off by default.
+    public var geofencingEnabled = false
 
     public var sdkVersion: String { Constants.sdkVersion }
 
@@ -42,6 +47,7 @@ public final class ComifyConfig {
             optOutByDefault: optOutByDefault,
             trackLifecycleEvents: trackLifecycleEvents,
             appGroup: appGroup.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 },
+            geofencingEnabled: geofencingEnabled,
             baseURL: Constants.baseURL
         )
         if resolved.batchSize != batchSize || resolved.flushInterval != flushInterval || resolved.maxQueueSize != maxQueueSize {
@@ -61,5 +67,6 @@ struct ResolvedConfig {
     let optOutByDefault: Bool
     let trackLifecycleEvents: Bool
     let appGroup: String?
+    let geofencingEnabled: Bool
     let baseURL: URL
 }

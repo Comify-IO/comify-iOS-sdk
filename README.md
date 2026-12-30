@@ -85,6 +85,7 @@ events and every identifier it stored. Details: [INTEGRATION.md](INTEGRATION.md)
 |---|---|
 | `Sources/Shared` | Extension-safe code: Constants, Logger, Event (collector format), SafeJSON, Network, RichMedia, and the privacy manifest |
 | `Sources/Core` | App-only code: the `Comify` facade, Config, EventDatabase, BatchDispatcher, DeviceContext, IdentityStore, PushHandler, ConnectivityMonitor, LifecycleObserver |
+| `Sources/Geofence` | Optional pod: nearby zones, Apple region monitoring, enter/exit events, its own privacy manifest |
 | `Sources/NotificationService` | `ComifyNotificationService`: downloads and attaches rich push media |
 | `Sources/NotificationContent` | `ComifyNotificationContentViewController`: swipeable image carousel |
 | `Tests` | Unit and end-to-end tests that run against a scripted mock server |

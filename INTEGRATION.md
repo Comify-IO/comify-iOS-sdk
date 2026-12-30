@@ -39,6 +39,7 @@ COMIFY = { :git => 'https://github.com/Comify-IO/comify-iOS-sdk.git', :tag => '1
 
 target 'YourApp' do
   pod 'ComifySDK', COMIFY
+  # pod 'ComifySDK/Geofence', COMIFY   # optional: geofencing
 end
 
 # Optional: image / GIF / video / audio in notifications
@@ -59,6 +60,7 @@ Which pod goes where (generated):
 | Pod | Add to | What it does |
 |---|---|---|
 | `ComifySDK` (default) | your app target | Your app target: events, login state, offline queue and delivery, push token, taps and deep links. |
+| `ComifySDK/Geofence` | your app target (optional) | Optional: enter/exit events for the Comify zones near the user (CoreLocation region monitoring). |
 | `ComifySDK/NotificationService` | a Notification Service Extension target | Notification Service Extension: downloads and attaches images, GIFs, video and audio to notifications. |
 | `ComifySDK/NotificationContent` | a Notification Content Extension target | Notification Content Extension: swipeable carousel of the images attached by NotificationService (category comify_carousel). |
 <!-- /AUTO:subspecs -->
@@ -88,13 +90,14 @@ Configuration options (generated):
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `writeKey` | `String` | `required (init)` | Write key of this app's source (from the Comify dashboard). It decides the workspace and the source; not a secret, it ships in the app binary. |
-| `logLevel` | `ComifyLogLevel` | `.error` | How much the SDK prints to the console. `.error` for release; `.debug` or `.verbose` while integrating. |
+| `logLevel` | `ComifyLogLevel` | `.error` | How much the SDK prints to the console. `.error` for release; `.debug` or `.verbose` while integrating. `.verbose` prints every request and response in full, personal data included: never ship it. |
 | `batchSize` | `Int` | `50` | Events per request. Clamped to 1...500 (the collector's limit). |
 | `flushInterval` | `TimeInterval` | `15` | Seconds between timer flushes while in foreground. Clamped to 1...300. |
 | `maxQueueSize` | `Int` | `10_000` | Max events kept on disk; oldest are dropped beyond this. Clamped to 100...50,000. |
 | `optOutByDefault` | `Bool` | `false` | Start opted out until the app calls `Comify.setOptOut(false)` (consent flows). |
 | `trackLifecycleEvents` | `Bool` | `false` | Records app_installed / app_launched / app_foreground / app_background. Off by default. |
 | `appGroup` | `String?` | `nil` | Optional App Group shared by the app and its Notification Content Extension (the same value as the extension's `appGroup`). With it, tapping a carousel image opens that image's own `link`; without it, every image opens the push's `link`. |
+| `geofencingEnabled` | `Bool` | `false` | Enter/exit events for the Comify zones near the user. Needs the `ComifySDK/Geofence` pod and location permission, which your app asks for: the SDK never shows a prompt. Off by default. |
 <!-- /AUTO:config -->
 
 Log levels, quietest first (generated): <!-- AUTO:loglevels -->`.off`, `.error`, `.warn`, `.info`, `.debug`, `.verbose`<!-- /AUTO:loglevels -->
@@ -330,9 +333,50 @@ final class NotificationViewController: ComifyNotificationContentViewController 
 
 Without the App Group, every image opens the push's `link`.
 
-## Step 7 – Verify the integration
+## Step 7 (optional) – Geofencing
 
-- Set `config.logLevel = .debug` (or `.verbose` to see every request) and watch the Xcode console.
+Geofencing sends `geofence_entered` and `geofence_exited` when the user walks into or out of a
+zone drawn in the Comify dashboard, also while the app is closed and the phone is locked.
+
+1. Add `pod 'ComifySDK/Geofence', COMIFY` to your app target and run `pod install`.
+2. Turn it on before `Comify.initialize(with:)`: `config.geofencingEnabled = true`.
+3. Add to your app's `Info.plist`: `NSLocationWhenInUseUsageDescription`, and, to detect zones
+   while the app is closed, `NSLocationAlwaysAndWhenInUseUsageDescription`. No background mode
+   is needed.
+4. Ask for location permission yourself, where it fits your app. **The SDK never shows a prompt.**
+
+```swift
+import CoreLocation
+
+let locationManager = CLLocationManager()   // keep a reference
+locationManager.requestWhenInUseAuthorization()
+// later, when it makes sense to your users:
+locationManager.requestAlwaysAuthorization()
+```
+
+How it behaves:
+
+- Once per app launch, when the app is open and has permission, the SDK reads the device's
+  position once and fetches the zones near it (the nearest 18; iOS allows 20 per app, so 2 stay
+  free for your own use).
+- iOS watches the zones itself, at almost no battery cost.
+- **While Using** permission: crossings are detected while the app is open. **Always**: also
+  when it is closed; iOS wakes the app briefly to send the event.
+- With **approximate** location only, iOS does not watch zones and nothing is sent.
+- A user who is already inside a zone when the app starts is not reported as entering.
+- Each crossing is sent at once. Without a connection it waits in the queue like any event.
+- `geofence_exited` carries `dwell_seconds` when the SDK saw the entry.
+- `Comify.geofence.status` and `Comify.geofence.zones` tell you what geofencing is doing, for
+  example in a debug screen.
+
+**Privacy:** to find nearby zones, the device's exact position is sent to Comify once per app
+launch. Declare **Precise Location** in your App Store privacy details; the Geofence pod's own
+privacy manifest declares it. Ask for your users' consent where your market requires it.
+
+## Step 8 – Verify the integration
+
+- Set `config.logLevel = .debug` (or `.verbose` to see every request and response in full,
+  personal data included) and watch the Xcode console. Use `.error` in release builds.
 - In a DEBUG build, call `Comify.debugValidateSetup()` after `initialize`: it prints a checklist
   (database, device id, push token forwarded, delegate set, server reachable).
 - `Comify.deviceId` is the device's stable Comify id; quote it when you contact support.
@@ -348,6 +392,7 @@ Without the App Group, every image opens the push's `link`.
 | `user_login`, `user_logout` | `Comify.login` / `Comify.logout` | Nothing |
 | Push registration (`identify` with a `push` object: token, provider, environment, appId, enabled) | First token, the token changes, or notifications are switched on or off | `setDeviceToken` forwarded |
 | `push_opened` | The user taps a Comify notification | `handleNotificationResponse` forwarded |
+| `geofence_entered`, `geofence_exited` | The user walks into / out of a Comify zone | `ComifySDK/Geofence`, `geofencingEnabled = true`, location permission |
 <!-- /AUTO:events -->
 
 Everything else is recorded only through your `track` calls.

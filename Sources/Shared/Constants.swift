@@ -17,6 +17,11 @@ enum Constants {
     static let batchPath = "v1/batch"
     /// Issues a server-signed anonymous ID; no request body, authenticated by `X-Write-Key`.
     static let anonymousIdPath = "v1/anonymous-id"
+    /// One event, sent at once (geofence crossings); the body is a single event with the batch's
+    /// root fields (`deviceId`, `userId`/`anonymousId`, `context`, `sentAt`).
+    static let trackPath = "v1/track"
+    /// Zones near a position: `{"latitude", "longitude"}` → `{"version", "zones": [...]}`.
+    static let nearbyGeofencesPath = "v1/geofences/nearby"
 
     enum Header {
         static let contentType = "Content-Type"
@@ -58,6 +63,30 @@ enum Constants {
         static let diskFullTrimFraction = 0.10
     }
 
+    /// Geofencing (ComifySDK/Geofence). Core only knows the plugin's class name.
+    enum Geofence {
+        /// Objective-C name of the plugin class, looked up at `initialize` when the pod is present.
+        static let pluginClass = "ComifyGeofencePlugin"
+        /// Name of the `CLMonitor` used by test builds before region monitoring; its zones are
+        /// removed once. Letters and digits only: iOS throws (crashing the app) for any other character.
+        static let legacyMonitorName = "ComifyGeofence"
+        /// iOS allows 20 monitored conditions per app, shared with the host app: 2 are left free.
+        static let maxArmedZones = 18
+        /// A cached position younger than this is used instead of asking for a new one.
+        static let locationMaxAge: TimeInterval = 15 * 60
+        /// A position less accurate than this is not used for the nearby request.
+        static let locationMaxAccuracy: Double = 1000
+        /// How long to wait for one position before giving up until the next launch.
+        static let locationTimeout: TimeInterval = 15
+        static let requestTimeout: TimeInterval = 15
+        /// Event properties (the backend's field names).
+        static let zoneId = "zone_id"
+        static let zoneName = "zone_name"
+        static let dwellSeconds = "dwell_seconds"
+        /// Debug notification for every raw reading iOS gives the SDK (`Comify.geofenceReadingNotification`).
+        static let readingNotification = "ComifyGeofenceReading"
+    }
+
     enum Storage {
         static let directoryName = "Comify"
         static let databaseFileName = "comify.sqlite"
@@ -96,6 +125,11 @@ enum Constants {
         /// Retired boot-session keys (boot data is no longer sent); removed on launch.
         static let legacyBootId = prefix + "bootId"
         static let legacyLastUptime = prefix + "lastUptime"
+        /// Geofencing: armed zones and the last known inside/outside state of each. Erased with
+        /// every other `com.comify.*` key on opt-out.
+        static let geofenceState = prefix + "geofenceState"
+        /// Set once the zones of the earlier `CLMonitor` engine have been removed.
+        static let geofenceMonitorCleared = prefix + "geofenceMonitorCleared"
     }
 
     enum Push {
@@ -163,7 +197,7 @@ enum Constants {
 
 /// What the SDK recorded. Sent to the collector as `track`, except login which is `identify`.
 enum EventType: String {
-    case custom, lifecycle, identity, push, screen
+    case custom, lifecycle, identity, push, screen, geofence
 }
 
 /// Collector event types used by the SDK (CDP event API: track, screen, page, identify, group, alias).
@@ -188,4 +222,6 @@ enum EventName {
     /// Push registration: sent as an `identify` carrying a `push` object (internal name only).
     static let pushToken = "push_token"
     static let pushOpened = "push_opened"
+    static let geofenceEntered = "geofence_entered"
+    static let geofenceExited = "geofence_exited"
 }

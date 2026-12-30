@@ -44,6 +44,8 @@ final class ComifyCore {
     /// `queue`, and a Swift `lazy` initialised from two threads at once can crash.
     let push = PushHandler()
     private var lifecycle: LifecycleObserver?
+    /// The Geofence pod's plugin, when the pod is installed. Core queue only.
+    private(set) var geofence: ComifyPlugin?
 
     private(set) var config: ResolvedConfig?
     private var pendingInserts: [NewRow] = []
@@ -165,6 +167,31 @@ final class ComifyCore {
             fetchAnonymousIdIfNeeded()
             commitPending()
             dispatcher.flush(.initialize)
+        }
+        if environment.observeSystem {
+            startPlugins(resolved)
+        }
+    }
+
+    /// Starts the Geofence pod's plugin when it is installed (it also runs with geofencing off, so
+    /// zones armed by an earlier launch are removed). `prepare` runs at once on the main thread: a
+    /// closed app relaunched by iOS for a zone crossing must set up location immediately or the
+    /// crossing is lost. `start` follows on the queue, after Core's own initialization.
+    private func startPlugins(_ resolved: ResolvedConfig) {
+        guard let plugin = PluginLoader.load(Constants.Geofence.pluginClass, core: self) else {
+            if resolved.geofencingEnabled {
+                queue.async {
+                    Logger.warn(.core, "geofencingEnabled is true but the ComifySDK/Geofence pod is not installed; geofencing is off")
+                }
+            }
+            return
+        }
+        runOnMain { [self] in
+            plugin.prepare(config: resolved)
+            queue.async { [self] in
+                geofence = plugin
+                plugin.start(config: resolved)
+            }
         }
     }
 
@@ -471,6 +498,7 @@ final class ComifyCore {
     func setOptOut(_ optedOut: Bool) {
         queue.async { [self] in
             identity.setOptedOut(optedOut)
+            geofence?.optOutDidChange(optedOut)
             if optedOut {
                 dispatcher.cancelInFlight()
                 cancelAnonymousIdFetch()
@@ -533,6 +561,7 @@ final class ComifyCore {
         queue.async { [self] in
             dispatcher.setForeground(true)
             fetchAnonymousIdIfNeeded(force: true)
+            geofence?.appWillEnterForeground()
 //            if config?.trackLifecycleEvents == true {
 //                enqueue(.lifecycle, EventName.appForeground, nil, .capture(clock))
 //            }
@@ -558,6 +587,92 @@ final class ComifyCore {
             commitPending()
             dispatcher.setForeground(false)
             dispatcher.flushThenNotify(.background) { task.end(app) }
+        }
+    }
+
+    // MARK: Send now (POST /v1/track)
+
+    /// Records an event and sends it at once through `POST /v1/track`, inside a background task
+    /// (a geofence crossing can wake a closed app for a few seconds only). The event is stored
+    /// first, so a crash can't lose it, and marked in flight, so no batch sends it twice. Accepted:
+    /// deleted. Network or server trouble: it goes back to the queue and out with the next batch.
+    /// Refused as invalid: dropped and logged. Must be called on `queue`.
+    func recordAndSendNow(_ type: EventType, _ name: String, _ properties: [String: Any]?, _ stamp: EventStamp) {
+        dispatchPrecondition(condition: .onQueue(queue))
+        guard !isOptedOut else { return }
+        enqueue(type, name, properties, stamp)
+        commitPending()
+        withBackgroundTask("com.comify.track") { [self] done in
+            sendNow(eventId: stamp.eventId, done: done)
+        }
+    }
+
+    private func sendNow(eventId: String, done: @escaping () -> Void) {
+        dispatchPrecondition(condition: .onQueue(queue))
+        guard let config, !isOptedOut, storage.ensureOpen(),
+              let deviceId = identity.deviceId(),
+              let found = storage.perform("send-now row", {
+                  try $0.sendablePendingRow(eventId: eventId, allowUserOnly: anonymousIdDisabled)
+              }) ?? nil else {
+            // Not sendable yet (waits for an anonymous ID, Keychain locked, DB closed): the queue
+            // sends it as soon as it can.
+            Logger.debug(.core, "Event \(eventId) left to the queue")
+            dispatcher.notePending()
+            return dispatcher.flushThenNotify(.manual, completion: done)
+        }
+        let requestId = UUID().uuidString.lowercased()
+        let device = deviceContext.snapshot(deviceId: deviceId, network: connectivity.snapshot)
+        let context = device.collectorContext(batchFields: ["batchId": requestId, "payloadV": Constants.payloadVersion])
+        guard storage.perform("send-now in flight", { try $0.markInFlight(ids: [found.row.id], batchId: requestId) }) != nil,
+              let body = TrackBody.make(sentAtMillis: clock.nowMillis, identity: found.identity, deviceId: deviceId,
+                                        context: context, event: found.row.payload) else {
+            _ = storage.perform("send-now revert") { try $0.markPending(ids: [found.row.id]) }
+            return dispatcher.flushThenNotify(.manual, completion: done)
+        }
+        Logger.info(.core, "Sending \(eventId) now (\(body.count) bytes)")
+        network.track(body: body, requestId: requestId, baseURL: config.baseURL, writeKey: config.writeKey) { [weak self] result in
+            guard let self else { return done() }
+            queue.async { self.handleSendNow(result, rowId: found.row.id, eventId: eventId, done: done) }
+        }
+    }
+
+    private func handleSendNow(_ result: SendResult, rowId: Int64, eventId: String, done: @escaping () -> Void) {
+        dispatchPrecondition(condition: .onQueue(queue))
+        if isOptedOut {
+            _ = storage.perform("opt-out purge") { try $0.deleteAll() }
+            return done()
+        }
+        switch result {
+        case .success:
+            _ = storage.perform("send-now delete") { try $0.delete(ids: [rowId]) }
+            Logger.info(.core, "Event \(eventId) accepted")
+            done()
+        case .invalidEvents, .permanentFailure, .tooLarge:
+            // The collector refused the event itself: a retry can't succeed.
+            _ = storage.perform("send-now drop") { db in
+                try db.delete(ids: [rowId])
+                try db.addDropped(1)
+            }
+            Logger.error(.core, "Event \(eventId) refused by the collector (\(result)); dropped")
+            done()
+        case .retryable, .authFailure, .cancelled:
+            // Back to the queue: the batch path applies its backoff and auth pause.
+            _ = storage.perform("send-now back to queue") { try $0.markPending(ids: [rowId]) }
+            Logger.info(.core, "Event \(eventId) not sent now (\(result)); queued for the next batch")
+            dispatcher.notePending()
+            dispatcher.flushThenNotify(.manual, completion: done)
+        }
+    }
+
+    /// Runs `work` on `queue` inside a UIKit background task; `work` calls its argument once done.
+    /// If iOS ends the time first, the request is cancelled and the event returns to the queue.
+    private func withBackgroundTask(_ name: String, _ work: @escaping (@escaping () -> Void) -> Void) {
+        guard environment.observeSystem else { return work {} } // unit tests: no UIApplication
+        runOnMain { [self] in
+            let app = UIApplication.shared
+            let task = BackgroundTaskToken()
+            task.id = app.beginBackgroundTask(withName: name) { task.end(app) }
+            queue.async { work { DispatchQueue.main.async { task.end(app) } } }
         }
     }
 

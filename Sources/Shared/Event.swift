@@ -90,14 +90,13 @@ struct BatchIdentity: Equatable {
     var profile: StoredProfile? = nil
 }
 
-/// Builds the `/v1/batch` body. Event payloads are spliced in as stored, without re-parsing,
-/// so a batch costs one small serialization.
-enum BatchBody {
+/// Root fields shared by `/v1/batch` and `/v1/track`: device, identity, profile, context, sentAt.
+enum Envelope {
+    /// The root object as serialized JSON (`{...}`), with `sentAt` written as exact text.
     static func make(sentAtMillis: Int64,
                      identity: BatchIdentity,
                      deviceId: String,
-                     context: [String: Any],
-                     events: [Data]) -> Data? {
+                     context: [String: Any]) -> Data? {
         var envelope: [String: Any] = [
             "deviceId": deviceId,
             "context": context,
@@ -109,7 +108,19 @@ enum BatchBody {
             envelope["profileRole"] = profile.role
             if let profileUserId = profile.userId { envelope["profileUserId"] = profileUserId }
         }
-        guard var body = CollectorTime.appending("sentAt", millis: sentAtMillis, to: SafeJSON.data(envelope)),
+        return CollectorTime.appending("sentAt", millis: sentAtMillis, to: SafeJSON.data(envelope))
+    }
+}
+
+/// Builds the `/v1/batch` body. Event payloads are spliced in as stored, without re-parsing,
+/// so a batch costs one small serialization.
+enum BatchBody {
+    static func make(sentAtMillis: Int64,
+                     identity: BatchIdentity,
+                     deviceId: String,
+                     context: [String: Any],
+                     events: [Data]) -> Data? {
+        guard var body = Envelope.make(sentAtMillis: sentAtMillis, identity: identity, deviceId: deviceId, context: context),
               body.last == UInt8(ascii: "}") else { return nil }
         body.removeLast()
         body.append(contentsOf: Array(",\"batch\":[".utf8))
@@ -118,6 +129,24 @@ enum BatchBody {
             body.append(event)
         }
         body.append(contentsOf: Array("]}".utf8))
+        return body
+    }
+}
+
+/// Builds the `/v1/track` body: the root fields and the stored event's fields in one object. The
+/// event is spliced in as stored (its keys never overlap the root's), so its timestamp stays exact.
+enum TrackBody {
+    static func make(sentAtMillis: Int64,
+                     identity: BatchIdentity,
+                     deviceId: String,
+                     context: [String: Any],
+                     event: Data) -> Data? {
+        guard var body = Envelope.make(sentAtMillis: sentAtMillis, identity: identity, deviceId: deviceId, context: context),
+              body.last == UInt8(ascii: "}"),
+              event.first == UInt8(ascii: "{"), event.count > 2 else { return nil }
+        body.removeLast()
+        body.append(UInt8(ascii: ","))
+        body.append(event.dropFirst())
         return body
     }
 }

@@ -346,6 +346,33 @@ final class EventDatabase {
         return rows
     }
 
+    /// One pending event by its `event_id`, with its identity, if it can be sent now (same rule as
+    /// `fetchNextBatch`: it has its anonymousId, or a userId when `allowUserOnly`).
+    func sendablePendingRow(eventId: String, allowUserOnly: Bool) throws -> (identity: BatchIdentity, row: StoredRow)? {
+        let statement = try prepare("""
+        SELECT id, event_id, payload, created_at, size_bytes,
+               user_id, anonymous_id, profile_id, profile_role, profile_user_id FROM events
+        WHERE event_id = ? AND status = 0 AND (anonymous_id IS NOT NULL OR (? AND user_id IS NOT NULL))
+        LIMIT 1;
+        """)
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_text(statement, 1, eventId, -1, SQLITE_TRANSIENT)
+        sqlite3_bind_int(statement, 2, allowUserOnly ? 1 : 0)
+        let rc = sqlite3_step(statement)
+        if rc == SQLITE_DONE { return nil }
+        try check(rc, expect: SQLITE_ROW)
+        let text = { (column: Int32) in sqlite3_column_text(statement, column).map { String(cString: $0) } }
+        let length = Int(sqlite3_column_bytes(statement, 2))
+        let payload = sqlite3_column_blob(statement, 2).map { Data(bytes: $0, count: length) } ?? Data()
+        let row = StoredRow(id: sqlite3_column_int64(statement, 0),
+                            eventId: text(1) ?? "",
+                            payload: payload,
+                            createdAt: sqlite3_column_int64(statement, 3),
+                            sizeBytes: Int(sqlite3_column_int64(statement, 4)))
+        let profile = text(7).flatMap { id in text(8).map { StoredProfile(id: id, role: $0, userId: text(9)) } }
+        return (BatchIdentity(userId: text(5), anonymousId: text(6), profile: profile), row)
+    }
+
     func markInFlight(ids: [Int64], batchId: String) throws {
         try update(ids: ids, sql: "UPDATE events SET status = 1, batch_id = ? WHERE id IN", leading: batchId)
     }

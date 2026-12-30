@@ -148,6 +148,63 @@ final class Network {
         return task
     }
 
+    /// `POST /v1/track`: one event with the batch's root fields. Same responses as a batch (the
+    /// event is `index` 0 in a 400 `invalid_event`). `requestId` goes in `X-Request-Id`.
+    @discardableResult
+    func track(body: Data,
+               requestId: String,
+               baseURL: URL,
+               writeKey: String,
+               completion: @escaping (SendResult) -> Void) -> URLSessionTask {
+        var request = Self.makeRequest(path: Constants.trackPath, body: body, baseURL: baseURL, writeKey: writeKey, timeout: nil)
+        request.setValue(requestId, forHTTPHeaderField: Constants.Header.requestId)
+        Logger.debug(.network, "POST \(request.url?.absoluteString ?? "") request=\(requestId) bytes=\(body.count)")
+        if Logger.isEnabled(.verbose) {
+            Logger.verbose(.network, "Request body: \(Logger.redactBody(String(decoding: body, as: UTF8.self)))")
+        }
+        let task = session.dataTask(with: request) { data, response, error in
+            let http = response as? HTTPURLResponse
+            let result = Network.classify(data: data, response: http, error: error)
+            Logger.debug(.network, "Response track=\(requestId) status=\(http?.statusCode ?? -1) result=\(result)")
+            if Logger.isEnabled(.verbose), let data {
+                Logger.verbose(.network, "Response body: \(Logger.redactBody(String(decoding: data, as: UTF8.self)))")
+            }
+            completion(result)
+        }
+        task.resume()
+        return task
+    }
+
+    /// `POST /v1/geofences/nearby` with `{"latitude", "longitude"}`. Hands back the raw 200 body
+    /// (parsed by the Geofence pod); anything else is `nil`.
+    @discardableResult
+    func nearbyGeofences(latitude: Double,
+                         longitude: Double,
+                         baseURL: URL,
+                         writeKey: String,
+                         completion: @escaping (Data?) -> Void) -> URLSessionTask? {
+        guard let body = SafeJSON.data(["latitude": latitude, "longitude": longitude]) else {
+            completion(nil)
+            return nil
+        }
+        let request = Self.makeRequest(path: Constants.nearbyGeofencesPath, body: body, baseURL: baseURL,
+                                       writeKey: writeKey, timeout: Constants.Geofence.requestTimeout)
+        Logger.debug(.network, "POST \(request.url?.absoluteString ?? "")")
+        if Logger.isEnabled(.verbose) {
+            Logger.verbose(.network, "Request body: \(Logger.redactBody(String(decoding: body, as: UTF8.self)))")
+        }
+        let task = session.dataTask(with: request) { data, response, error in
+            let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+            Logger.debug(.network, "Response geofences/nearby status=\(status)\(error.map { " error=\($0.localizedDescription)" } ?? "")")
+            if Logger.isEnabled(.verbose), let data {
+                Logger.verbose(.network, "Response body: \(Logger.redactBody(String(decoding: data, as: UTF8.self)))")
+            }
+            completion(status == 200 && error == nil ? data : nil)
+        }
+        task.resume()
+        return task
+    }
+
     /// Maps a response to the collector's status table. Branches on status and `code`, never on
     /// the error text (which can change).
     static func classify(data: Data?, response: HTTPURLResponse?, error: Error?, now: Date = Date()) -> SendResult {

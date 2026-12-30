@@ -227,6 +227,10 @@ final class DeliveryTests: ComifyTestCase {
         XCTAssertNil(core.publicDeviceIdValue)
 
         // Opting back in is a new anonymous device: new device ID, no user, no profile.
+        // Forget requests made before the opt-out (a slow simulator may still deliver the login
+        // batch late), so only what is sent after opting back in is checked.
+        waitUntil("idle") { !core.dispatcher.hasRequestInFlight }
+        MockURLProtocol.reset()
         preIssueAnonymousId()
         core.setOptOut(false)
         core.record(.custom, "after", properties: nil)

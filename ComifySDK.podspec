@@ -37,6 +37,14 @@ Pod::Spec.new do |s|
     ss.frameworks   = 'UIKit', 'UserNotifications', 'Network', 'Security', 'CoreTelephony', 'StoreKit'
   end
 
+  # Optional: enter/exit events for the Comify zones near the user (CoreLocation region monitoring).
+  s.subspec 'Geofence' do |ss|
+    ss.dependency 'ComifySDK/Core'
+    ss.source_files     = 'Sources/Geofence/**/*.swift'
+    ss.resource_bundles = { 'ComifySDK_GeofencePrivacy' => ['Sources/Geofence/Resources/PrivacyInfo.xcprivacy'] }
+    ss.frameworks       = 'CoreLocation'
+  end
+
   # Notification Service Extension: downloads and attaches images, GIFs, video and audio to notifications.
   s.subspec 'NotificationService' do |ss|
     ss.dependency 'ComifySDK/Shared'
@@ -55,6 +63,7 @@ Pod::Spec.new do |s|
 
   s.test_spec 'Tests' do |ts|
     ts.source_files      = 'Tests/**/*.swift'
+    ts.dependency 'ComifySDK/Geofence' # the tests cover the optional Geofence pod too
     # No host app: the tests fake Keychain, network and system observers. (CocoaPods' generated
     # host app has no UIScene lifecycle, which iOS 27 enforces at launch.)
     ts.requires_app_host = false

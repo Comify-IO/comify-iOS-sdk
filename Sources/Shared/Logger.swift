@@ -10,10 +10,11 @@ public enum ComifyLogLevel: Int, Comparable, Sendable {
     }
 }
 
-/// Leveled logging for every component. Never prints tokens in full.
+/// Leveled logging for every component. Below `.verbose`, credentials are shortened and personal
+/// data is hidden; at `.verbose` (opted into by the developer) everything is printed as is.
 enum Logger {
     enum Category: String {
-        case core, db, network, dispatcher, push, nse, identity, setup
+        case core, db, network, dispatcher, push, nse, identity, setup, geofence
     }
 
     private static let lock = NSLock()
@@ -55,8 +56,9 @@ enum Logger {
         }
     }
 
-    /// `abcd…wxyz` for secrets and push tokens.
+    /// `abcd…wxyz` for secrets and push tokens; the full value at `.verbose`.
     static func redact(_ value: String?) -> String {
+        if level == .verbose, let value { return value }
         guard let value, value.count > 8 else { return "***" }
         return "\(value.prefix(4))…\(value.suffix(4))"
     }
@@ -66,13 +68,17 @@ enum Logger {
     private static let secretKeys: Set<String> = ["token", "pushToken", "writeKey"]
     /// Personal data: never shown, not even in part. (`name` is not listed: it also names the
     /// app, OS, device model, library and screens. A person's name in traits is hidden anyway.)
+    /// Coordinates (the nearby-zones request and zone centres) are shown: they only appear in
+    /// `.verbose` request/response bodies, which the developer turns on to debug.
     private static let personalKeys: Set<String> = ["email", "phone"]
     /// Objects filled by the app (user attributes): every value hidden, keys kept.
     private static let appDataKeys: Set<String> = ["traits"]
 
-    /// A request or response body made safe to print at `.verbose`: credentials are shortened,
-    /// personal data and traits values hidden; IDs are shown. Anything that is not JSON prints as its size only.
+    /// A request or response body for the log. At `.verbose` it is printed exactly as sent or
+    /// received, nothing hidden. Below that, credentials are shortened, personal data and traits
+    /// values hidden, IDs shown, and anything that is not JSON prints as its size only.
     static func redactBody(_ body: String) -> String {
+        if level == .verbose { return body }
         guard let object = try? JSONSerialization.jsonObject(with: Data(body.utf8), options: [.fragmentsAllowed]),
               let data = try? JSONSerialization.data(withJSONObject: masked(object, hideAll: false),
                                                      options: [.sortedKeys, .withoutEscapingSlashes, .fragmentsAllowed]) else {

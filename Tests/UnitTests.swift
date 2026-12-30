@@ -280,11 +280,17 @@ final class PrimitivesTests: XCTestCase {
     }
 
     func testRedactsPushTokenInLogs() {
+        let saved = Logger.level
+        Logger.level = .debug
+        defer { Logger.level = saved }
         let body = "{\"pushToken\":\"abcdef1234567890\",\"x\":1}"
         XCTAssertEqual(Logger.redactBody(body), "{\"pushToken\":\"abcd…7890\",\"x\":1}")
     }
 
-    func testLogsNeverShowPersonalData() {
+    func testLogsHidePersonalDataBelowVerbose() {
+        let saved = Logger.level
+        Logger.level = .debug
+        defer { Logger.level = saved }
         let body = """
         {"userId":"cust_123456789","batch":[{"type":"track","properties":{"token":"f00dfeedcafe1234"}},
          {"type":"identify","traits":{"email":"asha@example.com","plan":"gold","phone":"+919876543210","name":"Asha Rao"}},
@@ -303,6 +309,17 @@ final class PrimitivesTests: XCTestCase {
         XCTAssertTrue(shown.contains("\"idfv\":\"ABCDEFGH-1234\""), "IDs are shown in full")
         XCTAssertTrue(shown.contains("\"token\":\"f00d…1234\""), "credentials stay shortened")
         XCTAssertEqual(Logger.redactBody("<html>proxy</html>"), "<18 bytes>", "non-JSON prints as its size")
+    }
+
+    func testVerboseShowsEverything() {
+        let saved = Logger.level
+        Logger.level = .verbose
+        defer { Logger.level = saved }
+        let body = #"{"traits":{"email":"asha@example.com","phone":"+919876543210"},"pushToken":"abcdef1234567890","latitude":28.5523}"#
+        XCTAssertEqual(Logger.redactBody(body), body, "printed exactly as sent")
+        XCTAssertEqual(Logger.redact("FtMx5PLB8lcCzQAAeiQwuWzIlXX9bx1"), "FtMx5PLB8lcCzQAAeiQwuWzIlXX9bx1")
+        Logger.level = .info
+        XCTAssertEqual(Logger.redact("FtMx5PLB8lcCzQAAeiQwuWzIlXX9bx1"), "FtMx…9bx1", "shortened below verbose")
     }
 
     func testRedirectsOnlyToTheSameHost() {
