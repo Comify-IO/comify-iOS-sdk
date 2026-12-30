@@ -21,6 +21,8 @@ Pod::Spec.new do |s|
   s.static_framework      = true
   s.module_name           = 'ComifySDK'
   s.default_subspecs      = 'Core'
+  # Shared code uses `package` access (for the Swift Package Manager build): same package name here.
+  s.pod_target_xcconfig   = { 'OTHER_SWIFT_FLAGS' => '$(inherited) -package-name ComifySDK' }
 
   # Extension-safe building blocks shared by the app and the Notification Service Extension.
   s.subspec 'Shared' do |ss|

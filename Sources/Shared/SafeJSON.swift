@@ -3,17 +3,17 @@ import Foundation
 /// Platform guard, not validation: turns any value into something
 /// `JSONSerialization` accepts, so client data can never crash the host app.
 /// Meaningful values pass through untouched; dates become Unix timestamps.
-enum SafeJSON {
+package enum SafeJSON {
     /// A `Date` is sent as a Unix timestamp in whole seconds (e.g. `1798021151`), the same unit
     /// as the collector's `timestamp` and `sentAt`.
     /// nil for a date that is not a real point in time (NaN, infinite or beyond Int64).
-    static func timestamp(_ date: Date) -> Int64? {
+    package static func timestamp(_ date: Date) -> Int64? {
         let seconds = date.timeIntervalSince1970.rounded(.down)
         guard seconds.isFinite, abs(seconds) < 9.0e18 else { return nil }
         return Int64(seconds)
     }
 
-    static func sanitize(_ value: Any?) -> Any {
+    package static func sanitize(_ value: Any?) -> Any {
         guard let value else { return NSNull() }
 
         let mirror = Mirror(reflecting: value)
@@ -61,12 +61,12 @@ enum SafeJSON {
         }
     }
 
-    static func sanitizeDictionary(_ dictionary: [String: Any]?) -> [String: Any]? {
+    package static func sanitizeDictionary(_ dictionary: [String: Any]?) -> [String: Any]? {
         guard let dictionary else { return nil }
         return sanitize(dictionary) as? [String: Any]
     }
 
-    static func data(_ object: Any) -> Data? {
+    package static func data(_ object: Any) -> Data? {
         let clean = sanitize(object)
         guard JSONSerialization.isValidJSONObject(clean) else { return nil }
         return try? JSONSerialization.data(withJSONObject: clean, options: [.withoutEscapingSlashes])

@@ -11,8 +11,8 @@ public enum ComifyLogLevel: Int, Comparable, Sendable {
 }
 
 /// Leveled logging for every component. Never prints tokens in full.
-enum Logger {
-    enum Category: String {
+package enum Logger {
+    package enum Category: String {
         case core, db, network, dispatcher, push, nse, identity, setup
     }
 
@@ -20,23 +20,23 @@ enum Logger {
     private static var currentLevel: ComifyLogLevel = .error
     private static let subsystem = "com.comify.sdk"
 
-    static var level: ComifyLogLevel {
+    package static var level: ComifyLogLevel {
         get { lock.lock(); defer { lock.unlock() }; return currentLevel }
         set { lock.lock(); currentLevel = newValue; lock.unlock() }
     }
 
-    static func error(_ category: Category, _ message: @autoclosure () -> String) { log(.error, category, message) }
-    static func warn(_ category: Category, _ message: @autoclosure () -> String) { log(.warn, category, message) }
-    static func info(_ category: Category, _ message: @autoclosure () -> String) { log(.info, category, message) }
-    static func debug(_ category: Category, _ message: @autoclosure () -> String) { log(.debug, category, message) }
-    static func verbose(_ category: Category, _ message: @autoclosure () -> String) { log(.verbose, category, message) }
+    package static func error(_ category: Category, _ message: @autoclosure () -> String) { log(.error, category, message) }
+    package static func warn(_ category: Category, _ message: @autoclosure () -> String) { log(.warn, category, message) }
+    package static func info(_ category: Category, _ message: @autoclosure () -> String) { log(.info, category, message) }
+    package static func debug(_ category: Category, _ message: @autoclosure () -> String) { log(.debug, category, message) }
+    package static func verbose(_ category: Category, _ message: @autoclosure () -> String) { log(.verbose, category, message) }
 
     /// Printed regardless of level. Used only by `debugValidateSetup()`.
-    static func always(_ category: Category, _ message: String) {
+    package static func always(_ category: Category, _ message: String) {
         os.Logger(subsystem: subsystem, category: category.rawValue).notice("\(message, privacy: .public)")
     }
 
-    static func isEnabled(_ level: ComifyLogLevel) -> Bool {
+    package static func isEnabled(_ level: ComifyLogLevel) -> Bool {
         level != .off && level <= self.level
     }
 
@@ -56,7 +56,7 @@ enum Logger {
     }
 
     /// `abcd…wxyz` for secrets and push tokens.
-    static func redact(_ value: String?) -> String {
+    package static func redact(_ value: String?) -> String {
         guard let value, value.count > 8 else { return "***" }
         return "\(value.prefix(4))…\(value.suffix(4))"
     }
@@ -72,7 +72,7 @@ enum Logger {
 
     /// A request or response body made safe to print at `.verbose`: credentials are shortened,
     /// personal data and traits values hidden; IDs are shown. Anything that is not JSON prints as its size only.
-    static func redactBody(_ body: String) -> String {
+    package static func redactBody(_ body: String) -> String {
         guard let object = try? JSONSerialization.jsonObject(with: Data(body.utf8), options: [.fragmentsAllowed]),
               let data = try? JSONSerialization.data(withJSONObject: masked(object, hideAll: false),
                                                      options: [.sortedKeys, .withoutEscapingSlashes, .fragmentsAllowed]) else {

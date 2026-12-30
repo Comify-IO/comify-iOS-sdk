@@ -2,7 +2,7 @@ import Foundation
 
 /// Typed outcome of one batch request (CDP event API, "Responses and errors"). Policy decisions
 /// live in BatchDispatcher.
-enum SendResult: Equatable {
+package enum SendResult: Equatable {
     /// 200 with `{"success":true,"accepted":n}`.
     case success(accepted: Int, mute: TimeInterval?)
     /// 400 `invalid_event`: nothing was stored; `indices` are the bad events' positions in `batch`.
@@ -16,7 +16,7 @@ enum SendResult: Equatable {
 }
 
 /// Outcome of `POST /v1/anonymous-id`. Retry policy lives in ComifyCore.
-enum AnonymousIdResult: Equatable {
+package enum AnonymousIdResult: Equatable {
     case success(String)
     case retryable(retryAfter: TimeInterval?)
     case authFailure(status: Int)
@@ -28,13 +28,13 @@ enum AnonymousIdResult: Equatable {
 /// Follows a redirect only to the same https host and port, so event data and `X-Write-Key` are
 /// never re-sent to another server. A refused redirect reaches the caller as the 3xx response
 /// (retried with backoff).
-final class SameHostRedirects: NSObject, URLSessionTaskDelegate {
-    static func allows(from original: URL?, to target: URL?) -> Bool {
+package final class SameHostRedirects: NSObject, URLSessionTaskDelegate {
+    package static func allows(from original: URL?, to target: URL?) -> Bool {
         guard let original, let target, target.scheme?.lowercased() == "https" else { return false }
         return target.host?.lowercased() == original.host?.lowercased() && target.port == original.port
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+    package func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         let allowed = Self.allows(from: task.originalRequest?.url, to: request.url)
         if !allowed { Logger.error(.network, "Refused redirect to another server (\(request.url?.host ?? "?"))") }
@@ -43,10 +43,10 @@ final class SameHostRedirects: NSObject, URLSessionTaskDelegate {
 }
 
 /// All HTTP integration. No retry logic here.
-final class Network {
-    let session: URLSession
+package final class Network {
+    package let session: URLSession
 
-    init(session: URLSession? = nil, timeout: TimeInterval = Constants.Defaults.requestTimeout) {
+    package init(session: URLSession? = nil, timeout: TimeInterval = Constants.Defaults.requestTimeout) {
         if let session {
             self.session = session
         } else {
@@ -75,7 +75,7 @@ final class Network {
     /// `POST /v1/anonymous-id`: no body, authenticated by `X-Write-Key`. The ID is opaque and
     /// server-signed; it is never parsed or built on the device.
     @discardableResult
-    func fetchAnonymousId(baseURL: URL,
+    package func fetchAnonymousId(baseURL: URL,
                           writeKey: String,
                           completion: @escaping (AnonymousIdResult) -> Void) -> URLSessionTask {
         var request = URLRequest(url: baseURL.appendingPathComponent(Constants.anonymousIdPath))
@@ -95,7 +95,7 @@ final class Network {
 
     /// Decided by status code only, so a change in error bodies can't break it. A 2xx must
     /// carry a non-empty `anonymousId`; anything else (captive portal, proxy page) is retried.
-    static func classifyAnonymousId(data: Data?, response: HTTPURLResponse?, error: Error?, now: Date = Date()) -> AnonymousIdResult {
+    package static func classifyAnonymousId(data: Data?, response: HTTPURLResponse?, error: Error?, now: Date = Date()) -> AnonymousIdResult {
         if let error {
             return (error as? URLError)?.code == .cancelled ? .cancelled : .retryable(retryAfter: nil)
         }
@@ -121,7 +121,7 @@ final class Network {
 
     /// `POST /v1/batch`. `requestId` goes in `X-Request-Id`.
     @discardableResult
-    func send(body: Data,
+    package func send(body: Data,
               requestId batchId: String,
               baseURL: URL,
               writeKey: String,
@@ -150,7 +150,7 @@ final class Network {
 
     /// Maps a response to the collector's status table. Branches on status and `code`, never on
     /// the error text (which can change).
-    static func classify(data: Data?, response: HTTPURLResponse?, error: Error?, now: Date = Date()) -> SendResult {
+    package static func classify(data: Data?, response: HTTPURLResponse?, error: Error?, now: Date = Date()) -> SendResult {
         if let error {
             if (error as? URLError)?.code == .cancelled { return .cancelled }
             return .retryable(retryAfter: nil, isNetworkError: true)
@@ -201,7 +201,7 @@ final class Network {
     }
 
     /// `Retry-After` as seconds or HTTP-date, capped at one hour.
-    static func parseRetryAfter(_ value: String?, now: Date) -> TimeInterval? {
+    package static func parseRetryAfter(_ value: String?, now: Date) -> TimeInterval? {
         guard let value = value?.trimmingCharacters(in: .whitespaces), !value.isEmpty else { return nil }
         if let seconds = TimeInterval(value) {
             return min(max(0, seconds), Constants.Defaults.retryAfterCap)

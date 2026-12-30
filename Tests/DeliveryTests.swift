@@ -1,6 +1,11 @@
 import XCTest
 import UserNotifications
 @testable import ComifySDK
+#if canImport(ComifyShared) // Swift Package Manager: one module per folder
+@testable import ComifyShared
+@testable import ComifyNotificationService
+@testable import ComifyNotificationContent
+#endif
 
 /// End-to-end: track → SQLite → BatchDispatcher → mock server.
 final class DeliveryTests: ComifyTestCase {
@@ -869,6 +874,9 @@ final class IdIssuingDisabledTests: ComifyTestCase {
         core.login(userId: "cust_1", traits: nil)
         core.flush()
         waitUntil("signed-in event sent") { MockURLProtocol.bodies.contains { $0["userId"] as? String == "cust_1" } }
+        // The mock sees the request before the SDK has handled the reply and deleted the sent row.
+        waitUntil("reply handled") { !core.queue.sync { core.dispatcher.hasRequestInFlight } }
+        drain(core)
         XCTAssertEqual(rowCount(core), 1, "the signed-out event stays queued")
     }
 }

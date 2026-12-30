@@ -22,11 +22,11 @@ every SDK build, so they always match the version you install.
 |---|---|
 | iOS | 15.0 or later |
 | Swift | 5.9 or later (Xcode 15+) |
-| Package manager | CocoaPods |
+| Package manager | CocoaPods or Swift Package Manager |
 | Languages | Swift (the API is Swift-only) |
 <!-- /AUTO:requirements -->
 
-## Step 1 – Install with CocoaPods
+## Step 1 – Install with CocoaPods (or Swift Package Manager)
 
 The SDK is installed straight from GitHub at a release tag. Add the pod to your `Podfile`, then
 run `pod install` and open the `.xcworkspace`. Every target must use the same `:git` and `:tag`
@@ -62,6 +62,22 @@ Which pod goes where (generated):
 | `ComifySDK/NotificationService` | a Notification Service Extension target | Notification Service Extension: downloads and attaches images, GIFs, video and audio to notifications. |
 | `ComifySDK/NotificationContent` | a Notification Content Extension target | Notification Content Extension: swipeable carousel of the images attached by NotificationService (category comify_carousel). |
 <!-- /AUTO:subspecs -->
+
+### Or install with Swift Package Manager
+
+In Xcode choose **File → Add Package Dependencies…**, enter
+`https://github.com/Comify-IO/comify-iOS-sdk`, pick the version (for example *Up to Next Major
+Version* from `1.0.0`), then add each library to its target:
+
+| Library | Add to | Import in that target |
+|---|---|---|
+| `ComifySDK` | your app target | `import ComifySDK` |
+| `ComifyNotificationService` | a Notification Service Extension target | `import ComifyNotificationService` |
+| `ComifyNotificationContent` | a Notification Content Extension target | `import ComifyNotificationContent` |
+
+In a `Package.swift`: `.package(url: "https://github.com/Comify-IO/comify-iOS-sdk.git", from: "1.0.0")`.
+Use one package manager for the SDK, not both. The examples below write `import ComifySDK`; in the
+extensions, Swift Package Manager users import the library from the table instead.
 
 ## Step 2 – Initialize
 
@@ -277,7 +293,7 @@ Rich media needs a **Notification Service Extension** in your app. It is one cla
 3. Replace the generated class with:
 
 ```swift
-import ComifySDK
+import ComifySDK   // Swift Package Manager: import ComifyNotificationService
 final class NotificationService: ComifyNotificationService {}
 ```
 
@@ -295,7 +311,7 @@ Step 5 plus a **Notification Content Extension**:
 3. Delete the generated storyboard and replace the class with:
 
 ```swift
-import ComifySDK
+import ComifySDK   // Swift Package Manager: import ComifyNotificationContent
 final class NotificationViewController: ComifyNotificationContentViewController {}
 ```
 
