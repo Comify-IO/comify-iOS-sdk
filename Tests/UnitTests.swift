@@ -1,6 +1,11 @@
 import XCTest
 import SQLite3
 @testable import ComifySDK
+#if canImport(ComifyShared) // Swift Package Manager: one module per folder
+@testable import ComifyShared
+@testable import ComifyNotificationService
+@testable import ComifyNotificationContent
+#endif
 
 final class SafeJSONTests: XCTestCase {
     func testConvertsUnsupportedValuesWithoutCrashing() throws {

@@ -1,31 +1,37 @@
 import Foundation
 
 /// Injectable time source so tests can move the clock.
-struct Clock {
-    var now: () -> Date = { Date() }
+package struct Clock {
+    package var now: () -> Date = { Date() }
     /// Monotonic seconds since boot (required-reason API 35F9.1: elapsed time between events).
-    var uptime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+    package var uptime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
 
-    static let system = Clock()
+    package static let system = Clock()
 
-    var nowMillis: Int64 { now().epochMillis }
-    var uptimeMillis: Int64 { Int64(uptime() * 1000) }
+    package init(now: @escaping () -> Date = { Date() },
+                 uptime: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
+        self.now = now
+        self.uptime = uptime
+    }
+
+    package var nowMillis: Int64 { now().epochMillis }
+    package var uptimeMillis: Int64 { Int64(uptime() * 1000) }
 }
 
 extension Date {
-    var epochMillis: Int64 { Int64((timeIntervalSince1970 * 1000).rounded()) }
+    package var epochMillis: Int64 { Int64((timeIntervalSince1970 * 1000).rounded()) }
 }
 
 extension Comparable {
-    func clamped(to range: ClosedRange<Self>) -> Self {
+    package func clamped(to range: ClosedRange<Self>) -> Self {
         min(max(self, range.lowerBound), range.upperBound)
     }
 }
 
 /// Time-sortable UUID (RFC 9562 v7). Used for `event_id`, so sorting by id sorts by
 /// creation time.
-enum UUIDv7 {
-    static func make(now: Date = Date()) -> String {
+package enum UUIDv7 {
+    package static func make(now: Date = Date()) -> String {
         var bytes = [UInt8](repeating: 0, count: 16)
         let millis = UInt64(max(0, now.timeIntervalSince1970 * 1000))
         for index in 0..<6 {
@@ -45,12 +51,18 @@ enum UUIDv7 {
 
 
 /// Moment an event was recorded; captured on the caller's thread.
-struct EventStamp {
-    let eventId: String
-    let timestamp: Int64
-    let uptimeMs: Int64
+package struct EventStamp {
+    package let eventId: String
+    package let timestamp: Int64
+    package let uptimeMs: Int64
 
-    static func capture(_ clock: Clock) -> EventStamp {
+    package init(eventId: String, timestamp: Int64, uptimeMs: Int64) {
+        self.eventId = eventId
+        self.timestamp = timestamp
+        self.uptimeMs = uptimeMs
+    }
+
+    package static func capture(_ clock: Clock) -> EventStamp {
         let now = clock.now()
         return EventStamp(eventId: UUIDv7.make(now: now), timestamp: now.epochMillis, uptimeMs: clock.uptimeMillis)
     }

@@ -34,6 +34,11 @@ end
 Then run `pod install`. Every target must use the same `:git` and `:tag`. To update, change the
 tag and run `pod update ComifySDK`; see [CHANGELOG.md](CHANGELOG.md).
 
+**Swift Package Manager:** in Xcode, File → Add Package Dependencies…, enter
+`https://github.com/Comify-IO/comify-iOS-sdk`, then add `ComifySDK` to your app target,
+`ComifyNotificationService` to a Notification Service Extension and `ComifyNotificationContent`
+to a Notification Content Extension. In those extensions, import the library of the same name.
+
 ## Quick start
 
 > **[INTEGRATION.md](INTEGRATION.md) is the complete step-by-step guide** (install, initialize,
@@ -90,3 +95,4 @@ events and every identifier it stored. Details: [INTEGRATION.md](INTEGRATION.md)
 | `Tests` | Unit and end-to-end tests that run against a scripted mock server |
 | `Example` | Demo app, Notification Service Extension and test target (Xcode project) |
 | `ComifySDK.podspec` | Subspecs: `Core` (default), `NotificationService`, `NotificationContent`, `Shared` |
+| `Package.swift` | Swift Package Manager: libraries `ComifySDK`, `ComifyNotificationService`, `ComifyNotificationContent` (shared code in the internal `ComifyShared` module) |

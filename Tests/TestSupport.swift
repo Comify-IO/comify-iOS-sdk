@@ -1,5 +1,10 @@
 import XCTest
 @testable import ComifySDK
+#if canImport(ComifyShared) // Swift Package Manager: one module per folder
+@testable import ComifyShared
+@testable import ComifyNotificationService
+@testable import ComifyNotificationContent
+#endif
 
 /// Scripted HTTP server: every request goes through `handler`.
 final class MockURLProtocol: URLProtocol {

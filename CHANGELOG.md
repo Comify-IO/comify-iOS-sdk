@@ -3,6 +3,12 @@
 Every release is a git tag equal to the version below. Clients update by changing `:tag` in
 their Podfile and running `pod update ComifySDK`.
 
+## Unreleased
+
+- Swift Package Manager support (`Package.swift`): libraries `ComifySDK`,
+  `ComifyNotificationService` and `ComifyNotificationContent`, from the same repository and tags.
+  CocoaPods is unchanged.
+
 ## 1.0.0
 
 First release.
